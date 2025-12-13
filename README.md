@@ -20,6 +20,51 @@ UnitTCMS is an open source test case management system. The application is free 
 
 [📘Docs](https://kimatata.github.io/unittcms/docs)
 
+---
+
+## ✨ Enhanced Fork
+
+> **This is an enhanced fork of [UnitTCMS](https://github.com/kimatata/unittcms) with additional features for improved test management workflow.**
+
+### 🆕 Additional Features
+
+#### 🤖 Automation Status Filter
+Filter and categorize test cases by automation status:
+- **Manual** - Tests executed manually
+- **Automated** - Tests with automation scripts
+- **To Be Automated** - Tests planned for automation
+
+Full filtering support on test cases page with backend API integration.
+
+#### 👥 Test Run User Assignment
+Assign test cases to specific team members within test runs:
+- Assign individual test cases to users
+- Visual representation with user avatars
+- Filter by assigned user or unassigned status
+- Persistent assignments across sessions
+- Database-backed with proper migrations
+
+#### 🎨 Compact Test Case Selector
+Redesigned interface for better space utilization:
+- Icon-only display for Priority and Status with tooltips
+- User avatar display for assignments
+- Removed redundant columns (ID, Actions)
+- Improved visual hierarchy and alignment
+- Enhanced tooltips for better UX
+
+#### 📥 Case Import/Export
+Import and export test cases in JSON format:
+- Downloadable import template
+- Batch import from JSON files
+- Preserve folder structure and metadata
+- Validation and error handling
+
+### 📝 Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) for detailed list of changes.
+
+---
+
 ## Getting Started
 
 ```bash
@@ -88,3 +133,16 @@ UnitTCMS currently supports the following languages:
 - Portuguese (pt-BR)
 
 If you would like to add support for another language, feel free to submit a pull request. For reference, you can see how Portuguese was added in [PR #260](https://github.com/kimatata/unittcms/pull/260).
+
+---
+
+## 📜 Attribution
+
+This project is an enhanced fork of [UnitTCMS](https://github.com/kimatata/unittcms) created by [kimatata](https://github.com/kimatata).
+
+**Original Project**: UnitTCMS
+**Original Author**: kimatata
+**Original Repository**: https://github.com/kimatata/unittcms
+**License**: MIT License
+
+We extend our gratitude to the original developers for creating this excellent open-source test case management system.
