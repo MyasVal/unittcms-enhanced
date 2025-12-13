@@ -16,14 +16,13 @@ import {
   Tooltip,
   Avatar,
 } from '@heroui/react';
-import { ChevronDown, MoveDiagonal, MoreVertical, CopyPlus, CopyMinus, Circle } from 'lucide-react';
+import { MoveDiagonal, MoreVertical, CopyPlus, CopyMinus, Circle } from 'lucide-react';
 import TestCaseDetailDialog from './TestCaseDetailDialog';
 import RunCaseStatus from './RunCaseStatus';
 import { testRunCaseStatus, priorities } from '@/config/selection';
 import { CaseType } from '@/types/case';
 import { RunMessages } from '@/types/run';
 import { PriorityMessages } from '@/types/priority';
-import TestCasePriority from '@/components/TestCasePriority';
 import { TestTypeMessages } from '@/types/testType';
 import { TestRunCaseStatusMessages } from '@/types/status';
 import { MemberType } from '@/types/user';
@@ -175,7 +174,7 @@ export default function TestCaseSelector({
             </Tooltip>
           </div>
         );
-      case 'assignedTo':
+      case 'assignedTo': {
         const assignedUserId = assignedUsers[testCase.id];
         const assignedMember = members.find((m) => m.userId === assignedUserId);
 
@@ -252,6 +251,7 @@ export default function TestCaseSelector({
             </Tooltip>
           </div>
         );
+      }
       case 'actions':
         return (
           <Dropdown>

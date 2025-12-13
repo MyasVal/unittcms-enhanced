@@ -11,7 +11,6 @@ type FolderFiltersProps = {
   onFilterChange: (search: string, tagIds: number[]) => void;
   filterLabel?: string;
   searchPlaceholder?: string;
-  tagsLabel?: string;
   selectTagsLabel?: string;
   clearLabel?: string;
   selectedLabel?: string;
@@ -24,7 +23,6 @@ export default function FolderFilters({
   onFilterChange,
   filterLabel = 'Filter',
   searchPlaceholder = 'Search folders...',
-  tagsLabel = 'Tags',
   selectTagsLabel = 'Select Tags',
   clearLabel = 'Clear',
   selectedLabel = 'selected',
