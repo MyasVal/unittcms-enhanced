@@ -229,7 +229,6 @@ export default function FoldersPane({ projectId, messages, locale }: Props) {
           onFilterChange={handleFilterChange}
           filterLabel="Filter"
           searchPlaceholder="Search folders..."
-          tagsLabel="Tags"
           selectTagsLabel="Select Tags"
           clearLabel="Clear"
           selectedLabel="selected"
