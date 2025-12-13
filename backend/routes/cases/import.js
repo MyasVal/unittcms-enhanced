@@ -123,7 +123,7 @@ export default function (sequelize) {
               expectedResults: testCase.expectedResults || '',
               automationStatus: testCase.automationStatus
                 ? automationStatus.indexOf(testCase.automationStatus.toLowerCase())
-                : automationStatus.indexOf('automation-not-required'),
+                : automationStatus.indexOf('not-specified'),
               template: testCase.template
                 ? templates.indexOf(testCase.template.toLowerCase())
                 : templates.indexOf('text'),

@@ -62,9 +62,11 @@ const testTypes: TestTypeType[] = [
 ];
 
 const automationStatus: AutomationStatusType[] = [
+  { uid: 'not-specified' },
   { uid: 'automated' },
   { uid: 'automation-not-required' },
   { uid: 'cannot-be-automated' },
+  { uid: 'requires-update' },
   { uid: 'obsolete' },
 ];
 

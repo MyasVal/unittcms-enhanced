@@ -36,9 +36,11 @@
     "manual": "手動"
   },
   "AutomationStatus": {
+    "not-specified": "未指定",
     "automated": "自動化済み",
     "automation-not-required": "自動化不要",
     "cannot-be-automated": "自動化不可",
+    "requires-update": "更新が必要",
     "obsolete": "廃止"
   },
   "ProjectDialog": {

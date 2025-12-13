@@ -28,7 +28,14 @@ const testTypes = [
 ];
 
 // Automation status
-const automationStatus = ['automated', 'automation-not-required', 'cannot-be-automated', 'obsolete'];
+const automationStatus = [
+  'not-specified',
+  'automated',
+  'automation-not-required',
+  'cannot-be-automated',
+  'requires-update',
+  'obsolete',
+];
 
 // Templates
 const templates = ['text', 'step'];

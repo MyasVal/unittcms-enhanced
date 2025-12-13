@@ -287,7 +287,7 @@ describe('POST /import', () => {
         description: 'Description 1',
         priority: 1, // high
         type: 4, // functional
-        automationStatus: 0, // automated
+        automationStatus: 1, // automated
         template: 1, // step
       }),
       expect.any(Object)
@@ -328,7 +328,7 @@ describe('POST /import', () => {
         state: 0,
         priority: 2, // default: medium
         type: 0, // default: other
-        automationStatus: 1, // default: automation-not-required
+        automationStatus: 0, // default: not-specified
         template: 0, // default: text
       }),
       expect.any(Object)

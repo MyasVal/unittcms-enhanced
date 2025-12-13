@@ -87,7 +87,7 @@ describe('GET /download with type=csv', () => {
         state: 0, // new
         priority: 0, // critical
         type: 4, // functional
-        automationStatus: 0, // automated
+        automationStatus: 1, // automated
         template: 1, // step
         description: 'Test description',
         preConditions: 'Test preconditions',
@@ -100,7 +100,7 @@ describe('GET /download with type=csv', () => {
         state: 1, // inProgress
         priority: 1, // high
         type: 1, // security
-        automationStatus: 1, // automation-not-required
+        automationStatus: 2, // automation-not-required
         template: 0, // text
         description: 'Test description 2',
         preConditions: 'Test preconditions 2',
@@ -113,7 +113,7 @@ describe('GET /download with type=csv', () => {
         state: 2, // underReview
         priority: 2, // medium
         type: 2, // performance
-        automationStatus: 2, // cannot-be-automated
+        automationStatus: 3, // cannot-be-automated
         template: 1, // step
         description: 'Test description 3',
         preConditions: 'Test preconditions 3',

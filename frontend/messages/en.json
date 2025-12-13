@@ -36,9 +36,11 @@
     "manual": "Manual"
   },
   "AutomationStatus": {
+    "not-specified": "Not Specified",
     "automated": "Automated",
     "automation-not-required": "Automation Not Required",
     "cannot-be-automated": "Cannot Be Automated",
+    "requires-update": "Requires Update",
     "obsolete": "Obsolete"
   },
   "ProjectDialog": {

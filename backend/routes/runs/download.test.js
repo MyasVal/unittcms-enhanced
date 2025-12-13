@@ -104,7 +104,7 @@ describe('GET /download/:runId with type=csv', () => {
           state: 0, // new
           priority: 0, // critical
           type: 4, // functional
-          automationStatus: 0, // automated
+          automationStatus: 1, // automated
         },
       },
       {
@@ -118,7 +118,7 @@ describe('GET /download/:runId with type=csv', () => {
           state: 1, // inProgress
           priority: 1, // high
           type: 1, // security
-          automationStatus: 1, // automation-not-required
+          automationStatus: 2, // automation-not-required
         },
       },
       {
@@ -132,7 +132,7 @@ describe('GET /download/:runId with type=csv', () => {
           state: 2, // underReview
           priority: 2, // medium
           type: 2, // performance
-          automationStatus: 2, // cannot-be-automated
+          automationStatus: 3, // cannot-be-automated
         },
       },
     ]);

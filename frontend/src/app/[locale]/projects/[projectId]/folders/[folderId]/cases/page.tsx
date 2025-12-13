@@ -90,9 +90,11 @@ export default function Page({ params }: { params: { projectId: string; folderId
 
   const automationStatusTranslation = useTranslations('AutomationStatus');
   const automationStatusMessages: AutomationStatusMessages = {
+    'not-specified': automationStatusTranslation('not-specified'),
     automated: automationStatusTranslation('automated'),
     'automation-not-required': automationStatusTranslation('automation-not-required'),
     'cannot-be-automated': automationStatusTranslation('cannot-be-automated'),
+    'requires-update': automationStatusTranslation('requires-update'),
     obsolete: automationStatusTranslation('obsolete'),
   };
 
