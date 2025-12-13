@@ -1,14 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import {
-  Button,
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-  Selection,
-  Input,
-} from '@heroui/react';
+import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Selection, Input } from '@heroui/react';
 import { SearchIcon, ChevronDown, X } from 'lucide-react';
 import { TagType } from '@/types/folder';
 

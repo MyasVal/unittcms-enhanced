@@ -71,11 +71,10 @@ export default function FolderItem({
     </>
   );
 
-  const caseCountBadge = node.data.caseCount > 0 ? (
-    <span className="text-xs text-neutral-500 dark:text-neutral-400">
-      ({node.data.caseCount})
-    </span>
-  ) : null;
+  const caseCountBadge =
+    node.data.caseCount > 0 ? (
+      <span className="text-xs text-neutral-500 dark:text-neutral-400">({node.data.caseCount})</span>
+    ) : null;
 
   const handleClick = () => {
     const currentParams = new URLSearchParams(searchParams.toString());

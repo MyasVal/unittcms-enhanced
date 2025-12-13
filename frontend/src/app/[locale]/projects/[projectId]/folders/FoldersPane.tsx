@@ -268,9 +268,7 @@ export default function FoldersPane({ projectId, messages, locale }: Props) {
             </Tree>
           )}
           {filteredTreeData.length === 0 && treeData.length > 0 && (
-            <div className="p-4 text-center text-neutral-500">
-              No folders match the current filters
-            </div>
+            <div className="p-4 text-center text-neutral-500">No folders match the current filters</div>
           )}
         </div>
       </div>

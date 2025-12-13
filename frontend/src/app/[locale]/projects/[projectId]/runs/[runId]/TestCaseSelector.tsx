@@ -136,7 +136,11 @@ export default function TestCaseSelector({
           <div className="flex justify-center">
             <Tooltip content={priorityMessages[priorities[cellValue as number].uid]} placement="top">
               <div className={isIncluded ? '' : notIncludedCaseClass}>
-                <Circle size={12} color={priorities[cellValue as number].color} fill={priorities[cellValue as number].color} />
+                <Circle
+                  size={12}
+                  color={priorities[cellValue as number].color}
+                  fill={priorities[cellValue as number].color}
+                />
               </div>
             </Tooltip>
           </div>
@@ -151,13 +155,7 @@ export default function TestCaseSelector({
               <div>
                 <Dropdown>
                   <DropdownTrigger>
-                    <Button
-                      size="sm"
-                      variant="light"
-                      isDisabled={!isIncluded}
-                      isIconOnly
-                      className="min-w-8"
-                    >
+                    <Button size="sm" variant="light" isDisabled={!isIncluded} isIconOnly className="min-w-8">
                       {isIncluded && <RunCaseStatus uid={testRunCaseStatus[runStatus].uid} />}
                     </Button>
                   </DropdownTrigger>
@@ -205,25 +203,13 @@ export default function TestCaseSelector({
         return (
           <div className="flex justify-center">
             <Tooltip
-              content={
-                isIncluded
-                  ? assignedMember
-                    ? assignedMember.User.username
-                    : messages.unassigned
-                  : ''
-              }
+              content={isIncluded ? (assignedMember ? assignedMember.User.username : messages.unassigned) : ''}
               placement="top"
             >
               <div>
                 <Dropdown>
                   <DropdownTrigger>
-                    <Button
-                      size="sm"
-                      variant="light"
-                      isDisabled={!isIncluded}
-                      isIconOnly
-                      className="min-w-8"
-                    >
+                    <Button size="sm" variant="light" isDisabled={!isIncluded} isIconOnly className="min-w-8">
                       {isIncluded ? (
                         assignedMember ? (
                           <Avatar
@@ -356,11 +342,7 @@ export default function TestCaseSelector({
       >
         <TableHeader columns={headerColumns}>
           {(column) => (
-            <TableColumn
-              key={column.uid}
-              align={column.align}
-              allowsSorting={column.sortable}
-            >
+            <TableColumn key={column.uid} align={column.align} allowsSorting={column.sortable}>
               {column.name}
             </TableColumn>
           )}

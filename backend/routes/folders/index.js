@@ -46,12 +46,7 @@ export default function (sequelize) {
           },
         ],
         attributes: {
-          include: [
-            [
-              literal('(SELECT COUNT(*) FROM `Cases` WHERE `Cases`.`folderId` = `Folder`.`id`)'),
-              'caseCount',
-            ],
-          ],
+          include: [[literal('(SELECT COUNT(*) FROM `Cases` WHERE `Cases`.`folderId` = `Folder`.`id`)'), 'caseCount']],
         },
       });
 

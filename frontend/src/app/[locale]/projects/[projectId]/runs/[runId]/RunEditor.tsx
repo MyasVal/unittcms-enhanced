@@ -276,10 +276,7 @@ export default function RunEditor({
     setTagFilter(tag);
     setAssignedUserFilter(assignedUsers);
     setActiveFilterNum(
-      (search ? 1 : 0) +
-        (status.length > 0 ? 1 : 0) +
-        (tag.length > 0 ? 1 : 0) +
-        (assignedUsers.length > 0 ? 1 : 0)
+      (search ? 1 : 0) + (status.length > 0 ? 1 : 0) + (tag.length > 0 ? 1 : 0) + (assignedUsers.length > 0 ? 1 : 0)
     );
     await initTestCases(search, status.map(String), tag.map(String));
   };

@@ -277,7 +277,12 @@ function includeExcludeTestCases(
   return updatedTestCases;
 }
 
-async function updateRunCases(jwt: string, runId: number, testCases: CaseType[], assignedUsers: Record<number, number | null>) {
+async function updateRunCases(
+  jwt: string,
+  runId: number,
+  testCases: CaseType[],
+  assignedUsers: Record<number, number | null>
+) {
   const runCases: RunCaseType[] = [];
   testCases.forEach((itr) => {
     if (itr.RunCases && itr.RunCases.length > 0) {
