@@ -13,7 +13,13 @@ export type MemberRoleType = {
 };
 
 export type AutomationStatusType = {
-  uid: 'not-specified' | 'automated' | 'automation-not-required' | 'cannot-be-automated' | 'requires-update' | 'obsolete';
+  uid:
+    | 'not-specified'
+    | 'automated'
+    | 'automation-not-required'
+    | 'cannot-be-automated'
+    | 'requires-update'
+    | 'obsolete';
 };
 
 export type TemplateType = {
