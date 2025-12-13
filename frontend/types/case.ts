@@ -43,6 +43,7 @@ type RunCaseType = {
   runId: number;
   caseId: number;
   status: number;
+  assignedTo?: number | null;
   editState: 'notChanged' | 'changed' | 'new' | 'deleted';
 };
 
@@ -97,6 +98,8 @@ type CasesMessages = {
   tags: string;
   casesCloned: string;
   selectTags: string;
+  automationStatus: string;
+  selectAutomationStatuses: string;
   import: string;
   importCases: string;
   importAvailable: string;
@@ -120,6 +123,8 @@ type CaseMessages = {
   testCaseDescription: string;
   priority: string;
   type: string;
+  automationStatus: string;
+  selectAutomationStatus: string;
   template: string;
   testDetail: string;
   preconditions: string;

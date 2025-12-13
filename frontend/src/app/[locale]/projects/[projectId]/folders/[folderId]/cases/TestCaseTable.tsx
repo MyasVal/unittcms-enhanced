@@ -34,6 +34,8 @@ import { Link, NextUiLinkClasses } from '@/src/i18n/routing';
 import { CaseType, CasesMessages } from '@/types/case';
 import { PriorityMessages } from '@/types/priority';
 import { TestTypeMessages } from '@/types/testType';
+import { AutomationStatusMessages } from '@/types/automationStatus';
+import { automationStatus } from '@/config/selection';
 import TestCasePriority from '@/components/TestCasePriority';
 import { LocaleCodeType } from '@/types/locale';
 import { highlightSearchTerm } from '@/utils/highlightSearchTerm';
@@ -48,14 +50,22 @@ type Props = {
   onDeleteCases: (caseIds: number[]) => void;
   onShowImportDialog: () => void;
   onExportCases: (type: string) => void;
-  onFilterChange: (query: string, priorities: number[], types: number[], tag: number[]) => void;
+  onFilterChange: (
+    query: string,
+    priorities: number[],
+    types: number[],
+    automationStatuses: number[],
+    tags: number[]
+  ) => void;
   activeSearchFilter: string;
   activePriorityFilters: number[];
   activeTypeFilters: number[];
+  activeAutomationStatusFilters: number[];
   activeTagFilters: number[];
   messages: CasesMessages;
   priorityMessages: PriorityMessages;
   testTypeMessages: TestTypeMessages;
+  automationStatusMessages: AutomationStatusMessages;
   locale: LocaleCodeType;
 };
 
@@ -72,10 +82,12 @@ export default function TestCaseTable({
   activeSearchFilter,
   activePriorityFilters,
   activeTypeFilters,
+  activeAutomationStatusFilters,
   activeTagFilters,
   messages,
   priorityMessages,
   testTypeMessages,
+  automationStatusMessages,
   locale,
 }: Props) {
   const heroUITableClasses = table();
@@ -87,6 +99,7 @@ export default function TestCaseTable({
     { name: messages.id, uid: 'id', sortable: true },
     { name: messages.title, uid: 'title', sortable: true },
     { name: messages.priority, uid: 'priority', sortable: true },
+    { name: messages.automationStatus, uid: 'automationStatus', sortable: true },
     { name: messages.tags, uid: 'tags' },
     { name: messages.actions, uid: 'actions' },
   ];
@@ -114,6 +127,13 @@ export default function TestCaseTable({
           );
         case 'priority':
           return <TestCasePriority priorityValue={cellValue as number} priorityMessages={priorityMessages} />;
+
+        case 'automationStatus':
+          return (
+            <Chip size="sm" variant="flat">
+              {automationStatusMessages[automationStatus[cellValue as number].uid]}
+            </Chip>
+          );
 
         case 'tags':
           return (
@@ -158,7 +178,11 @@ export default function TestCaseTable({
   // **************************************************************************
   const [showFilter, setShowFilter] = useState(false);
   const activeFilterNum =
-    (activeSearchFilter ? 1 : 0) + activePriorityFilters.length + activeTypeFilters.length + activeTagFilters.length;
+    (activeSearchFilter ? 1 : 0) +
+    activePriorityFilters.length +
+    activeTypeFilters.length +
+    activeAutomationStatusFilters.length +
+    activeTagFilters.length;
 
   // **************************************************************************
   // select test case
@@ -321,14 +345,28 @@ export default function TestCaseTable({
                   messages={messages}
                   priorityMessages={priorityMessages}
                   testTypeMessages={testTypeMessages}
+                  automationStatusMessages={automationStatusMessages}
                   activeSearchFilter={activeSearchFilter}
                   activePriorityFilters={activePriorityFilters}
                   activeTypeFilters={activeTypeFilters}
+                  activeAutomationStatusFilters={activeAutomationStatusFilters}
                   activeTagFilters={activeTagFilters}
                   projectId={projectId}
-                  onFilterChange={(newTitleFilter, newPriorityFilters, newTypeFilters, newTagFilters) => {
+                  onFilterChange={(
+                    newTitleFilter,
+                    newPriorityFilters,
+                    newTypeFilters,
+                    newAutomationStatusFilters,
+                    newTagFilters
+                  ) => {
                     setShowFilter(false);
-                    onFilterChange(newTitleFilter, newPriorityFilters, newTypeFilters, newTagFilters);
+                    onFilterChange(
+                      newTitleFilter,
+                      newPriorityFilters,
+                      newTypeFilters,
+                      newAutomationStatusFilters,
+                      newTagFilters
+                    );
                   }}
                 />
               </PopoverContent>

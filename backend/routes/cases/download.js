@@ -5,6 +5,7 @@ import Papa from 'papaparse';
 import defineCase from '../../models/cases.js';
 import defineStep from '../../models/steps.js';
 import defineFolder from '../../models/folders.js';
+import defineTag from '../../models/tags.js';
 import authMiddleware from '../../middleware/auth.js';
 import visibilityMiddleware from '../../middleware/verifyVisible.js';
 import { testRunStatus, priorities, testTypes, automationStatus, templates } from '../../config/enums.js';
@@ -13,9 +14,12 @@ export default function (sequelize) {
   const Case = defineCase(sequelize, DataTypes);
   const Step = defineStep(sequelize, DataTypes);
   const Folder = defineFolder(sequelize, DataTypes);
+  const Tags = defineTag(sequelize, DataTypes);
   Case.belongsTo(Folder);
   Case.belongsToMany(Step, { through: 'caseSteps' });
   Step.belongsToMany(Case, { through: 'caseSteps' });
+  Case.belongsToMany(Tags, { through: 'caseTags', foreignKey: 'caseId', otherKey: 'tagId' });
+  Tags.belongsToMany(Case, { through: 'caseTags', foreignKey: 'tagId', otherKey: 'caseId' });
   const { verifySignedIn } = authMiddleware(sequelize);
   const { verifyProjectVisibleFromFolderId } = visibilityMiddleware(sequelize);
 
@@ -36,37 +40,40 @@ export default function (sequelize) {
         include: [
           {
             model: Step,
-            through: { attributes: [] },
-            order: [['stepNo', 'ASC']],
+            through: { attributes: ['stepNo'] },
             attributes: { exclude: ['createdAt', 'updatedAt'] },
           },
           {
             model: Folder,
             attributes: ['name'],
           },
+          {
+            model: Tags,
+            through: { attributes: [] },
+            attributes: ['id', 'name'],
+          },
         ],
         where: { folderId },
-        raw: true,
+        order: [[Step, { model: Step, as: 'Steps' }, 'caseSteps', 'stepNo', 'ASC']],
       });
 
       if (cases.length === 0) {
         return res.status(404).send('No cases found');
       }
 
-      // Convert numeric values to human-readable labels
-      const casesWithLabels = cases.map((c) => ({
-        ...c,
-        state: testRunStatus[c.state] || c.state,
-        priority: priorities[c.priority] || c.priority,
-        type: testTypes[c.type] || c.type,
-        automationStatus: automationStatus[c.automationStatus] || c.automationStatus,
-        template: templates[c.template] || c.template,
-      }));
-
       if (type === 'json') {
-        const formattedJsonCases = _formatRawCasesToJson(casesWithLabels);
+        const formattedJsonCases = _formatCasesToJsonArray(cases);
         return res.json(formattedJsonCases);
       } else if (type === 'csv') {
+        // Convert numeric values to human-readable labels for CSV
+        const casesWithLabels = cases.map((c) => ({
+          ...c.toJSON(),
+          state: testRunStatus[c.state] || c.state,
+          priority: priorities[c.priority] || c.priority,
+          type: testTypes[c.type] || c.type,
+          automationStatus: automationStatus[c.automationStatus] || c.automationStatus,
+          template: templates[c.template] || c.template,
+        }));
         const formattedCsvCases = _formatRawCasesToCsv(casesWithLabels);
         const csv = Papa.unparse(formattedCsvCases, {
           quotes: true,
@@ -88,38 +95,35 @@ export default function (sequelize) {
   return router;
 }
 
-// Group cases by caseId and format steps to Steps array to better visualization
-const _formatRawCasesToJson = (cases) => {
-  const casesObject = {};
+// Format cases to JSON array compatible with import
+const _formatCasesToJsonArray = (cases) => {
+  return cases.map((testCase) => {
+    const caseData = testCase.toJSON();
 
-  cases.forEach((c) => {
-    if (!casesObject[c.id]) {
-      casesObject[c.id] = {
-        id: c.id,
-        folderId: c.folderId,
-        folder: c['Folder.name'],
-        title: c.title,
-        state: c.state,
-        priority: c.priority,
-        type: c.type,
-        automationStatus: c.automationStatus,
-        description: c.description,
-        template: c.template,
-        preConditions: c.preConditions,
-        expectedResults: c.expectedResults,
-        Steps: [],
-      };
-    }
+    // Format steps
+    const steps = caseData.Steps
+      ? caseData.Steps.map((step) => ({
+          step: step.step || '',
+          expectedStepResult: step.result || '',
+        }))
+      : [];
 
-    if (c['Steps.id']) {
-      casesObject[c.id].Steps.push({
-        step: c['Steps.step'],
-        expectedStepResult: c['Steps.result'],
-      });
-    }
+    // Format tags
+    const tags = caseData.Tags ? caseData.Tags.map((tag) => tag.name) : [];
+
+    return {
+      title: caseData.title,
+      description: caseData.description || '',
+      priority: priorities[caseData.priority] || 'medium',
+      type: testTypes[caseData.type] || 'other',
+      template: templates[caseData.template] || 'text',
+      automationStatus: automationStatus[caseData.automationStatus] || 'automation-not-required',
+      preConditions: caseData.preConditions || '',
+      expectedResults: caseData.expectedResults || '',
+      tags: tags,
+      steps: steps,
+    };
   });
-
-  return casesObject;
 };
 
 // Rename fields to better CSV headers

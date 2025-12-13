@@ -35,6 +35,12 @@
     "automated": "自動",
     "manual": "手動"
   },
+  "AutomationStatus": {
+    "automated": "自動化済み",
+    "automation-not-required": "自動化不要",
+    "cannot-be-automated": "自動化不可",
+    "obsolete": "廃止"
+  },
   "ProjectDialog": {
     "project": "プロジェクト",
     "project_name": "プロジェクト名",
@@ -245,9 +251,11 @@
     "cases_cloned": "テストケースをクローンしました",
     "tags": "タグ",
     "select_tags": "タグを選択",
+    "automation_status": "自動化ステータス",
+    "select_automation_statuses": "自動化ステータスを選択",
     "import": "インポート",
     "import_cases": "テストケースのインポート",
-    "import_available": "Excelファイル(xlsx, xls)からテストケースをインポートできます。インポートするExcelファイルは既定のフォーマットに従う必要があります。",
+    "import_available": "JSONファイルからテストケースをインポートできます。インポートするJSONファイルは既定のフォーマットに従う必要があります。",
     "download_template": "テンプレートをダウンロード",
     "click_to_upload": "クリックしてアップロード",
     "or_drag_and_drop": "またはドラッグアンドドロップ",
@@ -267,6 +275,8 @@
     "test_case_description": "テストケース詳細",
     "priority": "優先度",
     "type": "タイプ",
+    "automation_status": "自動化ステータス",
+    "select_automation_status": "自動化ステータスを選択",
     "template": "テンプレート",
     "test_detail": "テスト詳細",
     "preconditions": "前提条件",
@@ -332,6 +342,8 @@
     "priority": "優先度",
     "status": "ステータス",
     "actions": "アクション",
+    "assigned_to": "担当者",
+    "unassigned": "未割り当て",
     "select_test_case": "テストケースを選択",
     "test_case_selection": "テストケース選択",
     "include_in_run": "テストランに含める",

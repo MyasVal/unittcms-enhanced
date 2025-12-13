@@ -71,6 +71,12 @@ export default function FolderItem({
     </>
   );
 
+  const caseCountBadge = node.data.caseCount > 0 ? (
+    <span className="text-xs text-neutral-500 dark:text-neutral-400">
+      ({node.data.caseCount})
+    </span>
+  ) : null;
+
   const handleClick = () => {
     const currentParams = new URLSearchParams(searchParams.toString());
     const queryString = currentParams.toString();
@@ -86,6 +92,7 @@ export default function FolderItem({
       toggleButton={toggleButton}
       icon={<Folder size={20} color="#F7C24E" fill="#F7C24E" className="flex-shrink-0" />}
       label={node.data.name}
+      badge={caseCountBadge}
       actions={actions}
     />
   );

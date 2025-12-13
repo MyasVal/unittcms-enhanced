@@ -21,6 +21,7 @@ export default function (sequelize) {
           runId: runId,
           caseId: runCase.caseId,
           status: runCase.status,
+          assignedTo: runCase.assignedTo || null,
         },
         { transaction: t }
       );
@@ -39,6 +40,7 @@ export default function (sequelize) {
       await RunCase.update(
         {
           status: runCase.status,
+          assignedTo: runCase.assignedTo || null,
         },
         {
           where: { id: runCase.id },

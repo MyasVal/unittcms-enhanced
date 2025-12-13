@@ -35,6 +35,12 @@
     "automated": "Automated",
     "manual": "Manual"
   },
+  "AutomationStatus": {
+    "automated": "Automated",
+    "automation-not-required": "Automation Not Required",
+    "cannot-be-automated": "Cannot Be Automated",
+    "obsolete": "Obsolete"
+  },
   "ProjectDialog": {
     "project": "Project",
     "project_name": "Project Name",
@@ -245,9 +251,11 @@
     "cases_cloned": "Test cases cloned",
     "tags": "Tags",
     "select_tags": "Select tags",
+    "automation_status": "Automation Status",
+    "select_automation_statuses": "Select automation statuses",
     "import": "Import",
     "import_cases": "Import Test Cases",
-    "import_available": "You can import test cases from Excel file (xlsx, xls). The Excel file to be imported must follow the specified format.",
+    "import_available": "You can import test cases from JSON file. The JSON file to be imported must follow the specified format.",
     "download_template": "Download Template",
     "click_to_upload": "Click to upload",
     "or_drag_and_drop": " or drag and drop",
@@ -267,6 +275,8 @@
     "test_case_description": "Test case description",
     "priority": "Priority",
     "type": "Type",
+    "automation_status": "Automation Status",
+    "select_automation_status": "Select automation status",
     "template": "Template",
     "test_detail": "Test detail",
     "preconditions": "Preconditions",
@@ -332,6 +342,8 @@
     "priority": "Priority",
     "status": "Status",
     "actions": "Actions",
+    "assigned_to": "Assigned to",
+    "unassigned": "Unassigned",
     "select_test_case": "Select test cases",
     "test_case_selection": "Test case selection",
     "include_in_run": "Include in run",

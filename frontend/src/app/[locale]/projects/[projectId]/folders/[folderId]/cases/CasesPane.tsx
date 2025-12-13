@@ -12,6 +12,7 @@ import { fetchCases, createCase, deleteCases, exportCases } from '@/utils/caseCo
 import { CaseType, CasesMessages } from '@/types/case';
 import { PriorityMessages } from '@/types/priority';
 import { TestTypeMessages } from '@/types/testType';
+import { AutomationStatusMessages } from '@/types/automationStatus';
 import { LocaleCodeType } from '@/types/locale';
 import { logError } from '@/utils/errorHandler';
 import { parseQueryParam } from '@/utils/parseQueryParam';
@@ -23,6 +24,7 @@ type Props = {
   messages: CasesMessages;
   priorityMessages: PriorityMessages;
   testTypeMessages: TestTypeMessages;
+  automationStatusMessages: AutomationStatusMessages;
   locale: LocaleCodeType;
 };
 
@@ -32,6 +34,7 @@ export default function CasesPane({
   messages,
   priorityMessages,
   testTypeMessages,
+  automationStatusMessages,
   locale,
 }: Props) {
   const [cases, setCases] = useState<CaseType[]>([]);
@@ -39,6 +42,7 @@ export default function CasesPane({
   const [searchFilter, setSearchFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<number[]>([]);
   const [typeFilter, setTypeFilter] = useState<number[]>([]);
+  const [automationStatusFilter, setAutomationStatusFilter] = useState<number[]>([]);
   const [tagFilter, setTagFilter] = useState<number[]>([]);
   const [isDeleteConfirmDialogOpen, setIsDeleteConfirmDialogOpen] = useState(false);
   const [deleteCaseIds, setDeleteCaseIds] = useState<number[]>([]);
@@ -47,7 +51,13 @@ export default function CasesPane({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const updateUrlParams = (updates: { search?: string; priority?: number[]; type?: number[]; tag?: number[] }) => {
+  const updateUrlParams = (updates: {
+    search?: string;
+    priority?: number[];
+    type?: number[];
+    automationStatus?: number[];
+    tag?: number[];
+  }) => {
     const currentParams = new URLSearchParams(searchParams.toString());
 
     if (updates.search) {
@@ -68,6 +78,12 @@ export default function CasesPane({
       currentParams.delete('type');
     }
 
+    if (updates.automationStatus && updates.automationStatus.length > 0) {
+      currentParams.set('automationStatus', updates.automationStatus.join(','));
+    } else {
+      currentParams.delete('automationStatus');
+    }
+
     if (updates.tag && updates.tag.length > 0) {
       currentParams.set('tag', updates.tag.join(','));
     } else {
@@ -84,11 +100,13 @@ export default function CasesPane({
     const searchParam = searchParams.get('search') || '';
     const priorityParam = parseQueryParam(searchParams.get('priority'));
     const typeParam = parseQueryParam(searchParams.get('type'));
+    const automationStatusParam = parseQueryParam(searchParams.get('automationStatus'));
     const tagParam = parseQueryParam(searchParams.get('tag'));
 
     setSearchFilter(searchParam);
     setPriorityFilter(priorityParam);
     setTypeFilter(typeParam);
+    setAutomationStatusFilter(automationStatusParam);
     setTagFilter(tagParam);
 
     try {
@@ -98,6 +116,7 @@ export default function CasesPane({
         searchParam || undefined,
         priorityParam.length > 0 ? priorityParam : undefined,
         typeParam.length > 0 ? typeParam : undefined,
+        automationStatusParam.length > 0 ? automationStatusParam : undefined,
         tagParam.length > 0 ? tagParam : undefined
       );
       setCases(data);
@@ -147,12 +166,25 @@ export default function CasesPane({
     await exportCases(context.token.access_token, Number(folderId), type);
   };
 
-  const handleFilterChange = (search: string, priorities: number[], types: number[], tag: number[]) => {
+  const handleFilterChange = (
+    search: string,
+    priorities: number[],
+    types: number[],
+    automationStatuses: number[],
+    tag: number[]
+  ) => {
     setSearchFilter(search);
     setPriorityFilter(priorities);
     setTypeFilter(types);
+    setAutomationStatusFilter(automationStatuses);
     setTagFilter(tag);
-    updateUrlParams({ search: search, priority: priorities, type: types, tag: tag });
+    updateUrlParams({
+      search: search,
+      priority: priorities,
+      type: types,
+      automationStatus: automationStatuses,
+      tag: tag,
+    });
   };
 
   // **************************************************************************
@@ -208,10 +240,12 @@ export default function CasesPane({
         activeSearchFilter={searchFilter}
         activePriorityFilters={priorityFilter}
         activeTypeFilters={typeFilter}
+        activeAutomationStatusFilters={automationStatusFilter}
         activeTagFilters={tagFilter}
         messages={messages}
         priorityMessages={priorityMessages}
         testTypeMessages={testTypeMessages}
+        automationStatusMessages={automationStatusMessages}
         locale={locale}
       />
 

@@ -12,8 +12,9 @@ import {
 import { SearchIcon, ChevronDown, Circle } from 'lucide-react';
 import { PriorityMessages } from '@/types/priority';
 import { TestTypeMessages } from '@/types/testType';
+import { AutomationStatusMessages } from '@/types/automationStatus';
 import { CasesMessages } from '@/types/case';
-import { priorities, testTypes } from '@/config/selection';
+import { priorities, testTypes, automationStatus } from '@/config/selection';
 import { TagType } from '@/types/tag';
 import { fetchTags } from '@/utils/tagsControls';
 import { TokenContext } from '@/utils/TokenProvider';
@@ -23,12 +24,20 @@ type TestCaseFilterProps = {
   messages: CasesMessages;
   priorityMessages: PriorityMessages;
   testTypeMessages: TestTypeMessages;
+  automationStatusMessages: AutomationStatusMessages;
   activeSearchFilter: string;
   activePriorityFilters: number[];
   activeTypeFilters: number[];
+  activeAutomationStatusFilters: number[];
   activeTagFilters: number[];
   projectId: string;
-  onFilterChange: (search: string, priorities: number[], types: number[], tags: number[]) => void;
+  onFilterChange: (
+    search: string,
+    priorities: number[],
+    types: number[],
+    automationStatuses: number[],
+    tags: number[]
+  ) => void;
 };
 
 type Tag = Pick<TagType, 'id' | 'name'>;
@@ -37,9 +46,11 @@ export default function TestCaseFilter({
   messages,
   priorityMessages,
   testTypeMessages,
+  automationStatusMessages,
   activeSearchFilter,
   activePriorityFilters,
   activeTypeFilters,
+  activeAutomationStatusFilters,
   activeTagFilters,
   onFilterChange,
   projectId,
@@ -48,6 +59,7 @@ export default function TestCaseFilter({
   const [search, setSearch] = useState<string>('');
   const [selectedPriorities, setSelectedPriorities] = useState<Selection>(new Set([]));
   const [selectedTypes, setSelectedTypes] = useState<Selection>(new Set([]));
+  const [selectedAutomationStatuses, setSelectedAutomationStatuses] = useState<Selection>(new Set([]));
   const [selectedTags, setSelectedTags] = useState<Selection>(new Set([]));
   const [tags, setTags] = useState<Tag[]>([]);
 
@@ -95,12 +107,25 @@ export default function TestCaseFilter({
     }
   }, [activeTypeFilters]);
 
+  useEffect(() => {
+    if (activeAutomationStatusFilters.length > 0) {
+      const activeKeys = activeAutomationStatusFilters.map((index) => automationStatus[index]?.uid).filter(Boolean);
+      setSelectedAutomationStatuses(new Set(activeKeys));
+    } else {
+      setSelectedAutomationStatuses(new Set([]));
+    }
+  }, [activeAutomationStatusFilters]);
+
   const handlePrioritySelectionChange = (keys: Selection) => {
     setSelectedPriorities(keys);
   };
 
   const handleTypeSelectionChange = (keys: Selection) => {
     setSelectedTypes(keys);
+  };
+
+  const handleAutomationStatusSelectionChange = (keys: Selection) => {
+    setSelectedAutomationStatuses(keys);
   };
 
   const handleApplyFilter = () => {
@@ -118,6 +143,13 @@ export default function TestCaseFilter({
         .filter((index) => index !== -1);
     }
 
+    let automationStatusIndices: number[] = [];
+    if (selectedAutomationStatuses !== 'all' && selectedAutomationStatuses.size > 0) {
+      automationStatusIndices = Array.from(selectedAutomationStatuses)
+        .map((key) => automationStatus.findIndex((status) => status.uid === key))
+        .filter((index) => index !== -1);
+    }
+
     let tagIds: number[] = [];
     if (selectedTags !== 'all' && selectedTags.size > 0) {
       tagIds = Array.from(selectedTags)
@@ -125,13 +157,15 @@ export default function TestCaseFilter({
         .filter((id) => !isNaN(id));
     }
 
-    onFilterChange(search, priorityIndices, typeIndices, tagIds);
+    onFilterChange(search, priorityIndices, typeIndices, automationStatusIndices, tagIds);
   };
 
   const handleClearFilter = () => {
     setSelectedPriorities(new Set([]));
     setSelectedTypes(new Set([]));
-    onFilterChange('', [], [], []);
+    setSelectedAutomationStatuses(new Set([]));
+    setSelectedTags(new Set([]));
+    onFilterChange('', [], [], [], []);
   };
 
   return (
@@ -211,7 +245,33 @@ export default function TestCaseFilter({
           </Dropdown>
         </div>
         <div className="flex-col space-y-1">
-          <h3 className="text-default-500 text-small"></h3>
+          <h3 className="text-default-500 text-small">{messages.automationStatus}</h3>
+          <Dropdown>
+            <DropdownTrigger>
+              <Button size="sm" variant="bordered" className="w-48" endContent={<ChevronDown size={16} />}>
+                {selectedAutomationStatuses === 'all' || selectedAutomationStatuses.size === 0
+                  ? messages.selectAutomationStatuses
+                  : `${selectedAutomationStatuses.size} ${messages.selected || 'selected'}`}
+              </Button>
+            </DropdownTrigger>
+            <DropdownMenu
+              className="max-h-[50vh] overflow-y-auto"
+              aria-label="Automation Status filter"
+              selectionMode="multiple"
+              selectedKeys={selectedAutomationStatuses}
+              onSelectionChange={handleAutomationStatusSelectionChange}
+            >
+              {automationStatus.map((status) => (
+                <DropdownItem
+                  key={status.uid}
+                  textValue={automationStatusMessages[status.uid]}
+                  className="flex items-center"
+                >
+                  <span className="text-sm">{automationStatusMessages[status.uid]}</span>
+                </DropdownItem>
+              ))}
+            </DropdownMenu>
+          </Dropdown>
         </div>
       </div>
 

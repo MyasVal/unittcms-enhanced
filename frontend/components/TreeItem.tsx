@@ -8,6 +8,7 @@ interface TreeItemProps {
   toggleButton?: ReactNode;
   icon: ReactNode;
   label: string;
+  badge?: ReactNode;
   actions?: ReactNode;
   className?: string;
 }
@@ -19,6 +20,7 @@ export default function TreeItem({
   toggleButton,
   icon,
   label,
+  badge,
   actions,
   className,
 }: TreeItemProps) {
@@ -39,6 +41,7 @@ export default function TreeItem({
         {toggleButton || <div className="ml-2" />}
         {icon}
         <span className="truncate ml-1.5">{label}</span>
+        {badge && <span className="ml-2">{badge}</span>}
         {actions && <div className="ml-auto flex items-center">{actions}</div>}
       </div>
     </div>

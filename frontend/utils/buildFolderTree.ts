@@ -10,8 +10,12 @@ export function buildFolderTree(folders: FolderType[]): TreeNodeData[] {
       detail: folder.detail,
       parentFolderId: folder.parentFolderId,
       projectId: folder.projectId,
-      folderData: folder,
+      folderData: {
+        ...folder,
+        tags: folder.tags || [],
+      },
       children: [],
+      caseCount: folder.caseCount || 0,
     });
   });
 

@@ -8,6 +8,7 @@ import {
   Selection,
   Input,
   addToast,
+  Avatar,
 } from '@heroui/react';
 import { SearchIcon, ChevronDown } from 'lucide-react';
 import RunCaseStatus from './RunCaseStatus';
@@ -18,6 +19,7 @@ import { fetchTags } from '@/utils/tagsControls';
 import { TokenContext } from '@/utils/TokenProvider';
 import { logError } from '@/utils/errorHandler';
 import { TestRunCaseStatusMessages } from '@/types/status';
+import { MemberType } from '@/types/user';
 
 type TestRunFilterProps = {
   messages: RunMessages;
@@ -26,7 +28,9 @@ type TestRunFilterProps = {
   activeSearchFilter: string;
   activeStatusFilters: number[];
   activeTagFilters: number[];
-  onFilterChange: (search: string, statusIndices: number[], tagIds: number[]) => void;
+  activeAssignedUserFilters: number[];
+  members: MemberType[];
+  onFilterChange: (search: string, statusIndices: number[], tagIds: number[], assignedUserIds: number[]) => void;
 };
 
 type Tag = Pick<TagType, 'id' | 'name'>;
@@ -39,11 +43,14 @@ export default function TestRunFilter({
   activeSearchFilter = '',
   activeStatusFilters = [],
   activeTagFilters = [],
+  activeAssignedUserFilters = [],
+  members = [],
 }: TestRunFilterProps) {
   const tokenContext = useContext(TokenContext);
   const [search, setSearch] = useState<string>('');
   const [selectedStatuses, setSelectedStatuses] = useState<Selection>(new Set([]));
   const [selectedTags, setSelectedTags] = useState<Selection>(new Set([]));
+  const [selectedAssignedUsers, setSelectedAssignedUsers] = useState<Selection>(new Set([]));
   const [tags, setTags] = useState<Tag[]>([]);
 
   useEffect(() => {
@@ -81,6 +88,20 @@ export default function TestRunFilter({
     }
   }, [activeTagFilters]);
 
+  useEffect(() => {
+    if (activeAssignedUserFilters && activeAssignedUserFilters.length > 0) {
+      const activeKeys = activeAssignedUserFilters.map((id) => {
+        if (id === -1) {
+          return 'unassigned';
+        }
+        return id.toString();
+      });
+      setSelectedAssignedUsers(new Set(activeKeys));
+    } else {
+      setSelectedAssignedUsers(new Set([]));
+    }
+  }, [activeAssignedUserFilters]);
+
   const handleStatusSelectionChange = (keys: Selection) => {
     setSelectedStatuses(keys);
   };
@@ -100,14 +121,25 @@ export default function TestRunFilter({
         .filter((id) => !isNaN(id));
     }
 
-    onFilterChange(search, statusIndices, tagIds);
+    let assignedUserIds: number[] = [];
+    if (selectedAssignedUsers !== 'all' && selectedAssignedUsers.size > 0) {
+      assignedUserIds = Array.from(selectedAssignedUsers).map((key) => {
+        if (key === 'unassigned') {
+          return -1; // Special value for unassigned
+        }
+        return parseInt(key as string);
+      });
+    }
+
+    onFilterChange(search, statusIndices, tagIds, assignedUserIds);
   };
 
   const handleClearFilter = () => {
     setSearch('');
     setSelectedStatuses(new Set([]));
     setSelectedTags(new Set([]));
-    onFilterChange('', [], []);
+    setSelectedAssignedUsers(new Set([]));
+    onFilterChange('', [], [], []);
   };
 
   return (
@@ -182,6 +214,55 @@ export default function TestRunFilter({
                   <span className="text-sm">{tag.name}</span>
                 </DropdownItem>
               ))}
+            </DropdownMenu>
+          </Dropdown>
+        </div>
+
+        <div className="flex-col space-y-1">
+          <h3 className="text-default-500 text-small">{messages.assignedTo}</h3>
+          <Dropdown>
+            <DropdownTrigger>
+              <Button size="sm" variant="bordered" className="w-32" endContent={<ChevronDown size={16} />}>
+                {selectedAssignedUsers === 'all' || selectedAssignedUsers.size === 0
+                  ? messages.assignedTo
+                  : `${selectedAssignedUsers.size} ${messages.selected}`}
+              </Button>
+            </DropdownTrigger>
+            <DropdownMenu
+              className="max-h-[50vh] overflow-y-auto"
+              aria-label="Assigned user filter"
+              selectionMode="multiple"
+              selectedKeys={selectedAssignedUsers}
+              onSelectionChange={setSelectedAssignedUsers}
+            >
+              {[
+                // Unassigned option
+                <DropdownItem key="unassigned" textValue={messages.unassigned}>
+                  <span className="text-sm">{messages.unassigned}</span>
+                </DropdownItem>,
+                // Members list
+                ...members.map((member) => (
+                  <DropdownItem
+                    key={member.userId.toString()}
+                    textValue={member.User.username}
+                    startContent={
+                      <Avatar
+                        size="sm"
+                        name={member.User.username
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')
+                          .toUpperCase()
+                          .slice(0, 2)}
+                        src={member.User.avatarPath || undefined}
+                        className="w-6 h-6 text-xs"
+                      />
+                    }
+                  >
+                    <span className="text-sm">{member.User.username}</span>
+                  </DropdownItem>
+                )),
+              ]}
             </DropdownMenu>
           </Dropdown>
         </div>

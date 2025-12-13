@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import CasesPane from './CasesPane';
 import { PriorityMessages } from '@/types/priority';
 import { TestTypeMessages } from '@/types/testType';
+import { AutomationStatusMessages } from '@/types/automationStatus';
 import { LocaleCodeType } from '@/types/locale';
 
 export async function generateMetadata({ params: { locale } }: { params: { locale: LocaleCodeType } }) {
@@ -49,6 +50,8 @@ export default function Page({ params }: { params: { projectId: string; folderId
     casesCloned: t('cases_cloned'),
     tags: t('tags'),
     selectTags: t('select_tags'),
+    automationStatus: t('automation_status'),
+    selectAutomationStatuses: t('select_automation_statuses'),
     import: t('import'),
     importCases: t('import_cases'),
     importAvailable: t('import_available'),
@@ -85,6 +88,14 @@ export default function Page({ params }: { params: { projectId: string; folderId
     manual: testTypeTranslation('manual'),
   };
 
+  const automationStatusTranslation = useTranslations('AutomationStatus');
+  const automationStatusMessages: AutomationStatusMessages = {
+    automated: automationStatusTranslation('automated'),
+    'automation-not-required': automationStatusTranslation('automation-not-required'),
+    'cannot-be-automated': automationStatusTranslation('cannot-be-automated'),
+    obsolete: automationStatusTranslation('obsolete'),
+  };
+
   return (
     <>
       <CasesPane
@@ -94,6 +105,7 @@ export default function Page({ params }: { params: { projectId: string; folderId
         messages={messages}
         priorityMessages={priorityMessages}
         testTypeMessages={testTypeMessages}
+        automationStatusMessages={automationStatusMessages}
       />
     </>
   );

@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Login with valid credentials",
+    "description": "Verify that a user can successfully log in with valid username and password",
+    "priority": "high",
+    "type": "functional",
+    "template": "step",
+    "automationStatus": "automated",
+    "preConditions": "User account exists in the system with username 'testuser' and password 'Test123!'",
+    "expectedResults": "User is redirected to dashboard and sees welcome message",
+    "tags": ["authentication", "smoke"],
+    "steps": [
+      {
+        "step": "Navigate to login page",
+        "expectedStepResult": "Login form is displayed"
+      },
+      {
+        "step": "Enter valid username 'testuser'",
+        "expectedStepResult": "Username field shows entered value"
+      },
+      {
+        "step": "Enter valid password 'Test123!'",
+        "expectedStepResult": "Password field shows masked characters"
+      },
+      {
+        "step": "Click 'Login' button",
+        "expectedStepResult": "User is redirected to dashboard page"
+      }
+    ]
+  },
+  {
+    "title": "Login with invalid password",
+    "description": "Verify that login fails with incorrect password",
+    "priority": "medium",
+    "type": "security",
+    "template": "step",
+    "automationStatus": "automated",
+    "preConditions": "User account exists in the system",
+    "expectedResults": "Error message is displayed and user remains on login page",
+    "tags": ["authentication", "negative"],
+    "steps": [
+      {
+        "step": "Navigate to login page",
+        "expectedStepResult": "Login form is displayed"
+      },
+      {
+        "step": "Enter valid username",
+        "expectedStepResult": "Username field is populated"
+      },
+      {
+        "step": "Enter incorrect password",
+        "expectedStepResult": "Password field shows masked characters"
+      },
+      {
+        "step": "Click 'Login' button",
+        "expectedStepResult": "Error message 'Invalid credentials' is displayed"
+      }
+    ]
+  },
+  {
+    "title": "Simple test case without steps",
+    "description": "Example of a text-based test case without detailed steps",
+    "priority": "low",
+    "type": "other",
+    "template": "text",
+    "automationStatus": "automation-not-required",
+    "preConditions": "Application is running",
+    "expectedResults": "Feature works as expected",
+    "tags": [],
+    "steps": []
+  }
+]

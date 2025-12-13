@@ -2,28 +2,27 @@ import path from 'path';
 import express from 'express';
 const router = express.Router();
 import multer from 'multer';
-import XLSX from 'xlsx';
 import { DataTypes } from 'sequelize';
 import defineCase from '../../models/cases.js';
 import defineStep from '../../models/steps.js';
 import defineCaseStep from '../../models/caseSteps.js';
+import defineTag from '../../models/tags.js';
+import defineCaseTag from '../../models/caseTags.js';
+import defineFolder from '../../models/folders.js';
 import authMiddleware from '../../middleware/auth.js';
 import editableMiddleware from '../../middleware/verifyEditable.js';
 import { priorities, testTypes, automationStatus, templates } from '../../config/enums.js';
 
 const fileFilter = (req, file, cb) => {
-  const allowedFileTypes = ['.xlsx', '.xls'];
-  const allowedMimeTypes = [
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.ms-excel',
-  ];
+  const allowedFileTypes = ['.json'];
+  const allowedMimeTypes = ['application/json'];
   const extname = allowedFileTypes.includes(path.extname(file.originalname).toLowerCase());
   const mimetype = allowedMimeTypes.includes(file.mimetype);
 
   if (extname && mimetype) {
     return cb(null, true);
   } else {
-    cb(new Error('Only Excel files (.xlsx, .xls) are allowed!'));
+    cb(new Error('Only JSON files (.json) are allowed!'));
   }
 };
 
@@ -38,8 +37,14 @@ export default function (sequelize) {
   const Case = defineCase(sequelize, DataTypes);
   const Step = defineStep(sequelize, DataTypes);
   const CaseStep = defineCaseStep(sequelize, DataTypes);
+  const Tags = defineTag(sequelize, DataTypes);
+  const CaseTag = defineCaseTag(sequelize, DataTypes);
+  const Folder = defineFolder(sequelize, DataTypes);
   Case.belongsToMany(Step, { through: CaseStep });
   Step.belongsToMany(Case, { through: CaseStep });
+  Case.belongsToMany(Tags, { through: CaseTag, foreignKey: 'caseId', otherKey: 'tagId' });
+  Tags.belongsToMany(Case, { through: CaseTag, foreignKey: 'tagId', otherKey: 'caseId' });
+  Case.belongsTo(Folder, { foreignKey: 'folderId' });
   const { verifySignedIn } = authMiddleware(sequelize);
   const { verifyProjectDeveloperFromFolderId } = editableMiddleware(sequelize);
 
@@ -68,78 +73,100 @@ export default function (sequelize) {
 
       const t = await sequelize.transaction();
       try {
-        const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+        // Parse JSON data
+        const jsonData = JSON.parse(req.file.buffer.toString('utf-8'));
 
-        let currentTitle = null;
-        let previousTitle = null;
-        let stepNo = 1;
-        const casesToCreate = [];
-        const stepsToCreate = [];
-        for (const [index, row] of jsonData.entries()) {
-          const errorMessage = _getRowValidationError(row, index);
+        // Validate that jsonData is an array
+        if (!Array.isArray(jsonData)) {
+          await t.rollback();
+          return res.status(400).json({ error: 'JSON file must contain an array of test cases' });
+        }
+
+        // Get folder to obtain projectId for tag validation
+        const folder = await Folder.findByPk(folderId);
+        if (!folder) {
+          await t.rollback();
+          return res.status(404).json({ error: 'Folder not found' });
+        }
+
+        // Get all existing tags for the project
+        const projectTags = await Tags.findAll({
+          where: { projectId: folder.projectId },
+          attributes: ['id', 'name'],
+        });
+        const tagNameToIdMap = new Map(projectTags.map((tag) => [tag.name.toLowerCase(), tag.id]));
+
+        // Validate all test cases before creating
+        for (const [index, testCase] of jsonData.entries()) {
+          const errorMessage = _validateTestCase(testCase, index, tagNameToIdMap);
           if (errorMessage) {
+            await t.rollback();
             return res.status(400).json({ error: errorMessage });
-          }
-
-          // Add step to the same case if the current row title is equal to previous row title
-          // This handle cases with multiple steps :)
-          currentTitle = row['title'].trim();
-          previousTitle = casesToCreate[casesToCreate.length - 1]?.title.trim();
-          if (casesToCreate.length > 0 && previousTitle === currentTitle) {
-            stepNo += 1;
-            stepsToCreate.push({
-              caseIndex: casesToCreate.length - 1,
-              stepNo: stepNo,
-              step: row['step'] || '',
-              result: row['expectedStepResult'] || '',
-            });
-          } else {
-            stepNo = 1;
-            casesToCreate.push({
-              folderId: folderId,
-              title: currentTitle,
-              description: row['description'] || '',
-              state: 0, // default state
-              priority: row['priority'] ? priorities.indexOf(row['priority']) : priorities.indexOf('medium'),
-              type: row['type'] ? testTypes.indexOf(row['type']) : testTypes.indexOf('other'),
-              preConditions: row['preConditions'],
-              expectedResults: row['expectedResults'],
-              automationStatus: row['automationStatus']
-                ? automationStatus.indexOf(row['automationStatus'])
-                : automationStatus.indexOf('automation-not-required'),
-              template: row['template'] ? templates.indexOf(row['template']) : templates.indexOf('text'),
-            });
-            stepsToCreate.push({
-              caseIndex: casesToCreate.length - 1,
-              stepNo: stepNo,
-              step: row['step'] || '',
-              result: row['expectedStepResult'] || '',
-            });
           }
         }
 
-        // 'Manually' create cases, steps and caseStep association.
-        const createdCases = await Case.bulkCreate(casesToCreate, { transaction: t });
-        for (const stepData of stepsToCreate) {
-          const createdCase = createdCases[stepData.caseIndex];
-          const createdStep = await Step.create(
+        // Create test cases with steps and tags
+        const createdCases = [];
+        for (const testCase of jsonData) {
+          // Create the test case
+          const newCase = await Case.create(
             {
-              step: stepData.step,
-              result: stepData.result,
+              folderId: folderId,
+              title: testCase.title,
+              description: testCase.description || '',
+              state: 0, // default state
+              priority: testCase.priority
+                ? priorities.indexOf(testCase.priority.toLowerCase())
+                : priorities.indexOf('medium'),
+              type: testCase.type ? testTypes.indexOf(testCase.type.toLowerCase()) : testTypes.indexOf('other'),
+              preConditions: testCase.preConditions || '',
+              expectedResults: testCase.expectedResults || '',
+              automationStatus: testCase.automationStatus
+                ? automationStatus.indexOf(testCase.automationStatus.toLowerCase())
+                : automationStatus.indexOf('automation-not-required'),
+              template: testCase.template
+                ? templates.indexOf(testCase.template.toLowerCase())
+                : templates.indexOf('text'),
             },
             { transaction: t }
           );
-          await CaseStep.create(
-            {
-              caseId: createdCase.id,
-              stepId: createdStep.id,
-              stepNo: stepData.stepNo,
-            },
-            { transaction: t }
-          );
+
+          // Create steps
+          if (testCase.steps && Array.isArray(testCase.steps)) {
+            for (const [stepIndex, stepData] of testCase.steps.entries()) {
+              const createdStep = await Step.create(
+                {
+                  step: stepData.step || '',
+                  result: stepData.expectedStepResult || '',
+                },
+                { transaction: t }
+              );
+              await CaseStep.create(
+                {
+                  caseId: newCase.id,
+                  stepId: createdStep.id,
+                  stepNo: stepIndex + 1,
+                },
+                { transaction: t }
+              );
+            }
+          }
+
+          // Create tag associations
+          if (testCase.tags && Array.isArray(testCase.tags) && testCase.tags.length > 0) {
+            const tagIds = testCase.tags.map((tagName) => tagNameToIdMap.get(tagName.toLowerCase()));
+            for (const tagId of tagIds) {
+              await CaseTag.create(
+                {
+                  caseId: newCase.id,
+                  tagId: tagId,
+                },
+                { transaction: t }
+              );
+            }
+          }
+
+          createdCases.push(newCase);
         }
 
         await t.commit();
@@ -147,6 +174,10 @@ export default function (sequelize) {
       } catch (error) {
         await t.rollback();
         console.error(error);
+        if (error instanceof SyntaxError) {
+          return res.status(400).json({ error: 'Invalid JSON format: ' + error.message });
+        }
+        return res.status(500).json({ error: 'Internal server error' });
       }
     }
   );
@@ -154,45 +185,85 @@ export default function (sequelize) {
   return router;
 }
 
-function _getRowValidationError(row, index) {
-  const requiredFields = ['title', 'priority', 'type', 'template'];
-  const rowNumber = index + 2;
+function _validateTestCase(testCase, index, tagNameToIdMap) {
+  const caseNumber = index + 1;
 
-  for (const field of requiredFields) {
-    if (!row[field]) {
-      return `Row ${rowNumber} is missing required field: ${field}`;
-    }
+  // Validate required fields
+  if (!testCase.title || typeof testCase.title !== 'string' || testCase.title.trim() === '') {
+    return `Test case #${caseNumber}: 'title' is required and must be a non-empty string`;
   }
 
   // Validate priority if provided
-  if (row['priority']) {
-    const priorityIndex = priorities.indexOf(row['priority']?.toLowerCase());
+  if (testCase.priority) {
+    if (typeof testCase.priority !== 'string') {
+      return `Test case #${caseNumber}: 'priority' must be a string`;
+    }
+    const priorityIndex = priorities.indexOf(testCase.priority.toLowerCase());
     if (priorityIndex === -1) {
-      return `Row ${rowNumber} has invalid priority: ${row['priority']}`;
+      return `Test case #${caseNumber}: Invalid priority '${testCase.priority}'. Valid values: ${priorities.join(', ')}`;
     }
   }
 
   // Validate type if provided
-  if (row['type']) {
-    const typeIndex = testTypes.indexOf(row['type']?.toLowerCase());
+  if (testCase.type) {
+    if (typeof testCase.type !== 'string') {
+      return `Test case #${caseNumber}: 'type' must be a string`;
+    }
+    const typeIndex = testTypes.indexOf(testCase.type.toLowerCase());
     if (typeIndex === -1) {
-      return `Row ${rowNumber} has invalid type: ${row['type']}`;
+      return `Test case #${caseNumber}: Invalid type '${testCase.type}'. Valid values: ${testTypes.join(', ')}`;
     }
   }
 
   // Validate automationStatus if provided
-  if (row['automationStatus']) {
-    const automationStatusIndex = automationStatus.indexOf(row['automationStatus']?.toLowerCase());
+  if (testCase.automationStatus) {
+    if (typeof testCase.automationStatus !== 'string') {
+      return `Test case #${caseNumber}: 'automationStatus' must be a string`;
+    }
+    const automationStatusIndex = automationStatus.indexOf(testCase.automationStatus.toLowerCase());
     if (automationStatusIndex === -1) {
-      return `Row ${rowNumber} has invalid automationStatus: ${row['automationStatus']}`;
+      return `Test case #${caseNumber}: Invalid automationStatus '${testCase.automationStatus}'. Valid values: ${automationStatus.join(', ')}`;
     }
   }
 
   // Validate template if provided
-  if (row['template']) {
-    const templateIndex = templates.indexOf(row['template']?.toLowerCase());
+  if (testCase.template) {
+    if (typeof testCase.template !== 'string') {
+      return `Test case #${caseNumber}: 'template' must be a string`;
+    }
+    const templateIndex = templates.indexOf(testCase.template.toLowerCase());
     if (templateIndex === -1) {
-      return `Row ${rowNumber} has invalid template: ${row['template']}`;
+      return `Test case #${caseNumber}: Invalid template '${testCase.template}'. Valid values: ${templates.join(', ')}`;
+    }
+  }
+
+  // Validate steps if provided
+  if (testCase.steps) {
+    if (!Array.isArray(testCase.steps)) {
+      return `Test case #${caseNumber}: 'steps' must be an array`;
+    }
+    for (const [stepIndex, step] of testCase.steps.entries()) {
+      if (!step.step && !step.expectedStepResult) {
+        return `Test case #${caseNumber}, Step #${stepIndex + 1}: At least one of 'step' or 'expectedStepResult' must be provided`;
+      }
+    }
+  }
+
+  // Validate tags if provided
+  if (testCase.tags) {
+    if (!Array.isArray(testCase.tags)) {
+      return `Test case #${caseNumber}: 'tags' must be an array`;
+    }
+    if (testCase.tags.length > 5) {
+      return `Test case #${caseNumber}: Maximum of 5 tags allowed, found ${testCase.tags.length}`;
+    }
+    for (const tagName of testCase.tags) {
+      if (typeof tagName !== 'string') {
+        return `Test case #${caseNumber}: All tag names must be strings`;
+      }
+      if (!tagNameToIdMap.has(tagName.toLowerCase())) {
+        return `Test case #${caseNumber}: Tag '${tagName}' does not exist in the project. Please create the tag first or remove it from the import file.`;
+      }
     }
   }
 

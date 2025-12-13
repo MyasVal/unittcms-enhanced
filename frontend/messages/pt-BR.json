@@ -35,6 +35,12 @@
     "automated": "Automatizado",
     "manual": "Manual"
   },
+  "AutomationStatus": {
+    "automated": "Automatizado",
+    "automation-not-required": "Automação Não Necessária",
+    "cannot-be-automated": "Não Pode Ser Automatizado",
+    "obsolete": "Obsoleto"
+  },
   "ProjectDialog": {
     "project": "Projeto",
     "project_name": "Nome do Projeto",
@@ -245,9 +251,11 @@
     "cases_cloned": "Casos de teste clonados",
     "tags": "Tags",
     "select_tags": "Selecionar tags",
+    "automation_status": "Status de Automação",
+    "select_automation_statuses": "Selecionar status de automação",
     "import": "Importar",
     "import_cases": "Importar Casos de Teste",
-    "import_available": "Você pode importar casos de teste a partir de um arquivo Excel (xlsx, xls). O arquivo Excel a ser importado deve seguir o formato especificado.",
+    "import_available": "Você pode importar casos de teste a partir de um arquivo JSON. O arquivo JSON a ser importado deve seguir o formato especificado.",
     "download_template": "Baixar Modelo",
     "click_to_upload": "Clique para enviar",
     "or_drag_and_drop": " ou arraste e solte",
@@ -267,6 +275,8 @@
     "test_case_description": "Descrição do caso de teste",
     "priority": "Prioridade",
     "type": "Tipo",
+    "automation_status": "Status de Automação",
+    "select_automation_status": "Selecione o status de automação",
     "template": "Modelo",
     "test_detail": "Detalhe do teste",
     "preconditions": "Pré-condições",
@@ -332,6 +342,8 @@
     "priority": "Prioridade",
     "status": "Status",
     "actions": "Ações",
+    "assigned_to": "Atribuído a",
+    "unassigned": "Não atribuído",
     "select_test_case": "Selecionar casos de teste",
     "test_case_selection": "Seleção de casos de teste",
     "include_in_run": "Incluir na execução",

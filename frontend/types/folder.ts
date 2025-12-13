@@ -1,5 +1,10 @@
 import { CaseType } from './case';
 
+export type TagType = {
+  id: number;
+  name: string;
+};
+
 export type FolderType = {
   id: number;
   name: string;
@@ -9,6 +14,8 @@ export type FolderType = {
   createdAt: string;
   updatedAt: string;
   Cases: CaseType[]; // additional property
+  caseCount: number; // count of test cases in folder
+  tags: TagType[]; // unique tags from all cases in this folder
 };
 
 export type FoldersMessages = {
@@ -34,4 +41,5 @@ export type TreeNodeData = {
   projectId: number;
   folderData: FolderType;
   children?: TreeNodeData[];
+  caseCount: number; // count of test cases in folder
 };

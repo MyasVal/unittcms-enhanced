@@ -32,6 +32,7 @@ async function fetchCases(
   search?: string,
   priority?: number[],
   type?: number[],
+  automationStatus?: number[],
   tag?: number[]
 ) {
   const queryParams = [`folderId=${folderId}`];
@@ -46,6 +47,10 @@ async function fetchCases(
 
   if (type && type.length > 0) {
     queryParams.push(`type=${type.join(',')}`);
+  }
+
+  if (automationStatus && automationStatus.length > 0) {
+    queryParams.push(`automationStatus=${automationStatus.join(',')}`);
   }
 
   if (tag && tag.length > 0) {

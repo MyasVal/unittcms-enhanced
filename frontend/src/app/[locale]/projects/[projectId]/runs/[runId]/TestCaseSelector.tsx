@@ -13,17 +13,20 @@ import {
   DropdownItem,
   Selection,
   SortDescriptor,
+  Tooltip,
+  Avatar,
 } from '@heroui/react';
-import { ChevronDown, MoveDiagonal, MoreVertical, CopyPlus, CopyMinus } from 'lucide-react';
+import { ChevronDown, MoveDiagonal, MoreVertical, CopyPlus, CopyMinus, Circle } from 'lucide-react';
 import TestCaseDetailDialog from './TestCaseDetailDialog';
 import RunCaseStatus from './RunCaseStatus';
-import { testRunCaseStatus } from '@/config/selection';
+import { testRunCaseStatus, priorities } from '@/config/selection';
 import { CaseType } from '@/types/case';
 import { RunMessages } from '@/types/run';
 import { PriorityMessages } from '@/types/priority';
 import TestCasePriority from '@/components/TestCasePriority';
 import { TestTypeMessages } from '@/types/testType';
 import { TestRunCaseStatusMessages } from '@/types/status';
+import { MemberType } from '@/types/user';
 
 type Props = {
   cases: CaseType[];
@@ -37,6 +40,9 @@ type Props = {
   testRunCaseStatusMessages: TestRunCaseStatusMessages;
   priorityMessages: PriorityMessages;
   testTypeMessages: TestTypeMessages;
+  members: MemberType[];
+  assignedUsers: Record<number, number | null>;
+  onAssignUser: (caseId: number, userId: number | null) => void;
 };
 
 export default function TestCaseSelector({
@@ -51,13 +57,15 @@ export default function TestCaseSelector({
   testRunCaseStatusMessages,
   testTypeMessages,
   priorityMessages,
+  members,
+  assignedUsers,
+  onAssignUser,
 }: Props) {
   const headerColumns = [
-    { name: messages.id, uid: 'id', sortable: true },
-    { name: messages.title, uid: 'title', sortable: true },
-    { name: messages.priority, uid: 'priority', sortable: true },
-    { name: messages.status, uid: 'runStatus', sortable: true },
-    { name: messages.actions, uid: 'actions' },
+    { name: messages.title, uid: 'title', sortable: true, align: 'start' as const },
+    { name: messages.priority, uid: 'priority', sortable: true, align: 'center' as const },
+    { name: messages.status, uid: 'runStatus', sortable: true, align: 'center' as const },
+    { name: messages.assignedTo, uid: 'assignedTo', sortable: false, align: 'center' as const },
   ];
 
   const [disabledStatusKeys, setDisabledStatusKeys] = useState<string[]>([]);
@@ -116,47 +124,147 @@ export default function TestCaseSelector({
           <Button
             size="sm"
             variant="light"
-            className="group"
+            className="group justify-start max-w-sm"
             endContent={<MoveDiagonal size={12} className="text-transparent group-hover:text-inherit" />}
             onPress={() => showTestCaseDetailDialog(testCase.id)}
           >
-            {cellValue as string}
+            <span className="truncate">{cellValue as string}</span>
           </Button>
         );
       case 'priority':
         return (
-          <div className={isIncluded ? '' : notIncludedCaseClass}>
-            <TestCasePriority priorityValue={cellValue as number} priorityMessages={priorityMessages} />
+          <div className="flex justify-center">
+            <Tooltip content={priorityMessages[priorities[cellValue as number].uid]} placement="top">
+              <div className={isIncluded ? '' : notIncludedCaseClass}>
+                <Circle size={12} color={priorities[cellValue as number].color} fill={priorities[cellValue as number].color} />
+              </div>
+            </Tooltip>
           </div>
         );
       case 'runStatus':
         return (
-          <Dropdown>
-            <DropdownTrigger>
-              <Button
-                size="sm"
-                variant="light"
-                isDisabled={!isIncluded}
-                startContent={isIncluded && <RunCaseStatus uid={testRunCaseStatus[runStatus].uid} />}
-                endContent={isIncluded && <ChevronDown size={16} />}
-              >
-                <span className="w-12">
-                  {isIncluded && testRunCaseStatusMessages[testRunCaseStatus[runStatus].uid]}
-                </span>
-              </Button>
-            </DropdownTrigger>
-            <DropdownMenu disabledKeys={disabledStatusKeys} aria-label="test case actions">
-              {testRunCaseStatus.map((runCaseStatus, index) => (
-                <DropdownItem
-                  key={runCaseStatus.uid}
-                  startContent={<RunCaseStatus uid={runCaseStatus.uid} />}
-                  onPress={() => onChangeStatus(testCase.id, index)}
-                >
-                  {testRunCaseStatusMessages[runCaseStatus.uid]}
-                </DropdownItem>
-              ))}
-            </DropdownMenu>
-          </Dropdown>
+          <div className="flex justify-center">
+            <Tooltip
+              content={isIncluded ? testRunCaseStatusMessages[testRunCaseStatus[runStatus].uid] : ''}
+              placement="top"
+            >
+              <div>
+                <Dropdown>
+                  <DropdownTrigger>
+                    <Button
+                      size="sm"
+                      variant="light"
+                      isDisabled={!isIncluded}
+                      isIconOnly
+                      className="min-w-8"
+                    >
+                      {isIncluded && <RunCaseStatus uid={testRunCaseStatus[runStatus].uid} />}
+                    </Button>
+                  </DropdownTrigger>
+                  <DropdownMenu disabledKeys={disabledStatusKeys} aria-label="test case actions">
+                    {testRunCaseStatus.map((runCaseStatus, index) => (
+                      <DropdownItem
+                        key={runCaseStatus.uid}
+                        startContent={<RunCaseStatus uid={runCaseStatus.uid} />}
+                        onPress={() => onChangeStatus(testCase.id, index)}
+                      >
+                        {testRunCaseStatusMessages[runCaseStatus.uid]}
+                      </DropdownItem>
+                    ))}
+                  </DropdownMenu>
+                </Dropdown>
+              </div>
+            </Tooltip>
+          </div>
+        );
+      case 'assignedTo':
+        const assignedUserId = assignedUsers[testCase.id];
+        const assignedMember = members.find((m) => m.userId === assignedUserId);
+
+        // Combine unassigned option with members for the dropdown
+        const userOptions = [
+          { userId: null, username: messages.unassigned, avatarPath: null, isUnassigned: true },
+          ...members.map((m) => ({
+            userId: m.userId,
+            username: m.User.username,
+            avatarPath: m.User.avatarPath,
+            isUnassigned: false,
+          })),
+        ];
+
+        // Get user initials for avatar
+        const getInitials = (username: string) => {
+          return username
+            .split(' ')
+            .map((n) => n[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2);
+        };
+
+        return (
+          <div className="flex justify-center">
+            <Tooltip
+              content={
+                isIncluded
+                  ? assignedMember
+                    ? assignedMember.User.username
+                    : messages.unassigned
+                  : ''
+              }
+              placement="top"
+            >
+              <div>
+                <Dropdown>
+                  <DropdownTrigger>
+                    <Button
+                      size="sm"
+                      variant="light"
+                      isDisabled={!isIncluded}
+                      isIconOnly
+                      className="min-w-8"
+                    >
+                      {isIncluded ? (
+                        assignedMember ? (
+                          <Avatar
+                            size="sm"
+                            name={getInitials(assignedMember.User.username)}
+                            src={assignedMember.User.avatarPath || undefined}
+                            className="w-6 h-6 text-xs"
+                          />
+                        ) : (
+                          <Avatar size="sm" name="?" className="w-6 h-6 text-xs bg-gray-300" />
+                        )
+                      ) : null}
+                    </Button>
+                  </DropdownTrigger>
+                  <DropdownMenu
+                    disabledKeys={isIncluded ? [] : userOptions.map((u) => String(u.userId ?? 'unassigned'))}
+                    aria-label="assign user"
+                  >
+                    {userOptions.map((user) => (
+                      <DropdownItem
+                        key={user.userId === null ? 'unassigned' : String(user.userId)}
+                        onPress={() => onAssignUser(testCase.id, user.userId)}
+                        startContent={
+                          user.isUnassigned ? null : (
+                            <Avatar
+                              size="sm"
+                              name={getInitials(user.username)}
+                              src={user.avatarPath || undefined}
+                              className="w-6 h-6 text-xs"
+                            />
+                          )
+                        }
+                      >
+                        {user.username}
+                      </DropdownItem>
+                    ))}
+                  </DropdownMenu>
+                </Dropdown>
+              </div>
+            </Tooltip>
+          </div>
         );
       case 'actions':
         return (
@@ -250,7 +358,7 @@ export default function TestCaseSelector({
           {(column) => (
             <TableColumn
               key={column.uid}
-              align={column.uid === 'actions' ? 'center' : 'start'}
+              align={column.align}
               allowsSorting={column.sortable}
             >
               {column.name}

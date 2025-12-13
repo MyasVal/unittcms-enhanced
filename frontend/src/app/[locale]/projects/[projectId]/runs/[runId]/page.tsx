@@ -22,6 +22,8 @@ export default function Page({ params }: { params: { projectId: string; runId: s
     priority: t('priority'),
     actions: t('actions'),
     status: t('status'),
+    assignedTo: t('assigned_to'),
+    unassigned: t('unassigned'),
     selectTestCase: t('select_test_case'),
     testCaseSelection: t('test_case_selection'),
     includeInRun: t('include_in_run'),

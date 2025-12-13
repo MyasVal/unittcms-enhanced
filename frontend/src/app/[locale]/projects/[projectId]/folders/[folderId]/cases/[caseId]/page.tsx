@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import CaseEditor from './CaseEditor';
 import { PriorityMessages } from '@/types/priority';
 import { TestTypeMessages } from '@/types/testType';
+import { AutomationStatusMessages } from '@/types/automationStatus';
 
 export default function Page({
   params,
@@ -26,6 +27,8 @@ export default function Page({
     testCaseDescription: t('test_case_description'),
     priority: t('priority'),
     type: t('type'),
+    automationStatus: t('automation_status'),
+    selectAutomationStatus: t('select_automation_status'),
     template: t('template'),
     testDetail: t('test_detail'),
     preconditions: t('preconditions'),
@@ -81,6 +84,14 @@ export default function Page({
     low: priorityTranslation('low'),
   };
 
+  const automationStatusTranslation = useTranslations('AutomationStatus');
+  const automationStatusMessages: AutomationStatusMessages = {
+    automated: automationStatusTranslation('automated'),
+    'automation-not-required': automationStatusTranslation('automation-not-required'),
+    'cannot-be-automated': automationStatusTranslation('cannot-be-automated'),
+    obsolete: automationStatusTranslation('obsolete'),
+  };
+
   return (
     <CaseEditor
       projectId={params.projectId}
@@ -89,6 +100,7 @@ export default function Page({
       messages={messages}
       testTypeMessages={testTypeMessages}
       priorityMessages={priorityMessages}
+      automationStatusMessages={automationStatusMessages}
       locale={params.locale}
     />
   );

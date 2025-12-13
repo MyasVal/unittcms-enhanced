@@ -46,6 +46,7 @@ import {
   exportRun,
 } from '../runsControl';
 import { fetchFolders } from '../../folders/foldersControl';
+import { fetchProjectMembers } from '../../members/membersControl';
 import RunProgressChart from './RunPregressDonutChart';
 import TestCaseSelector from './TestCaseSelector';
 import TestRunFilter from './TestRunFilter';
@@ -54,6 +55,7 @@ import { testRunStatus } from '@/config/selection';
 import { RunType, RunStatusCountType, RunMessages } from '@/types/run';
 import { CaseType } from '@/types/case';
 import { TreeNodeData } from '@/types/folder';
+import { MemberType } from '@/types/user';
 import { TokenContext } from '@/utils/TokenProvider';
 import { useFormGuard } from '@/utils/formGuard';
 import { PriorityMessages } from '@/types/priority';
@@ -110,6 +112,9 @@ export default function RunEditor({
   const [searchFilter, setSearchFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<number[]>([]);
   const [tagFilter, setTagFilter] = useState<number[]>([]);
+  const [assignedUserFilter, setAssignedUserFilter] = useState<number[]>([]);
+  const [members, setMembers] = useState<MemberType[]>([]);
+  const [assignedUsers, setAssignedUsers] = useState<Record<number, number | null>>({});
   const router = useRouter();
   useFormGuard(isDirty, messages.areYouSureLeave);
 
@@ -128,12 +133,20 @@ export default function RunEditor({
       status,
       tag
     );
+
+    const assignedUsersMap: Record<number, number | null> = {};
     casesData.forEach((testCase: CaseType) => {
       if (testCase.RunCases && testCase.RunCases.length > 0) {
         testCase.RunCases[0].editState = 'notChanged';
+        // Load assigned users from RunCases
+        if (testCase.RunCases[0].assignedTo !== undefined) {
+          assignedUsersMap[testCase.id] = testCase.RunCases[0].assignedTo;
+        }
       }
     });
+
     setTestCases(casesData);
+    setAssignedUsers(assignedUsersMap);
   };
 
   useEffect(() => {
@@ -148,6 +161,13 @@ export default function RunEditor({
         const tree = buildFolderTree(foldersData);
         setTreeData(tree);
         setSelectedFolder(foldersData[0]);
+
+        // Fetch project members for assignment dropdown
+        const membersData = await fetchProjectMembers(tokenContext.token.access_token, projectId);
+        if (membersData) {
+          setMembers(membersData);
+        }
+
         initTestCases();
       } catch (error: unknown) {
         logError('Error fetching run data', error);
@@ -162,7 +182,27 @@ export default function RunEditor({
     function onFilter() {
       if (selectedFolder && selectedFolder.id) {
         try {
-          const filteredData = testCases.filter((testCase) => testCase.folderId.toString() === selectedFolder.id);
+          let filteredData = testCases.filter((testCase) => testCase.folderId.toString() === selectedFolder.id);
+
+          // Filter by assigned users if filter is active
+          if (assignedUserFilter.length > 0) {
+            filteredData = filteredData.filter((testCase) => {
+              const assignedUserId = assignedUsers[testCase.id];
+
+              // Check if "unassigned" is selected (-1)
+              if (assignedUserFilter.includes(-1) && (assignedUserId === null || assignedUserId === undefined)) {
+                return true;
+              }
+
+              // Check if the assigned user is in the filter
+              if (assignedUserId && assignedUserFilter.includes(assignedUserId)) {
+                return true;
+              }
+
+              return false;
+            });
+          }
+
           setFilteredTestCases(filteredData);
         } catch (error: unknown) {
           logError('Error filtering test cases', error);
@@ -171,7 +211,7 @@ export default function RunEditor({
     }
 
     onFilter();
-  }, [selectedFolder, testCases]);
+  }, [selectedFolder, testCases, assignedUserFilter, assignedUsers]);
 
   const handleChangeStatus = async (changeCaseId: number, newStatus: number) => {
     setIsDirty(true);
@@ -203,7 +243,7 @@ export default function RunEditor({
   const onSave = async () => {
     setIsUpdating(true);
     await updateRun(tokenContext.token.access_token, testRun);
-    await updateRunCases(tokenContext.token.access_token, Number(runId), testCases);
+    await updateRunCases(tokenContext.token.access_token, Number(runId), testCases, assignedUsers);
     await initTestCases();
 
     addToast({
@@ -221,7 +261,7 @@ export default function RunEditor({
   const [showFilter, setShowFilter] = useState(false);
   const [activeFilterNum, setActiveFilterNum] = useState(0);
 
-  const onFilterChange = async (search: string, status: number[], tag: number[]) => {
+  const onFilterChange = async (search: string, status: number[], tag: number[], assignedUsers: number[]) => {
     if (isDirty) {
       addToast({
         title: 'Error',
@@ -234,7 +274,13 @@ export default function RunEditor({
     setSearchFilter(search);
     setStatusFilter(status);
     setTagFilter(tag);
-    setActiveFilterNum((search ? 1 : 0) + (status.length > 0 ? 1 : 0) + (tag.length > 0 ? 1 : 0));
+    setAssignedUserFilter(assignedUsers);
+    setActiveFilterNum(
+      (search ? 1 : 0) +
+        (status.length > 0 ? 1 : 0) +
+        (tag.length > 0 ? 1 : 0) +
+        (assignedUsers.length > 0 ? 1 : 0)
+    );
     await initTestCases(search, status.map(String), tag.map(String));
   };
 
@@ -282,10 +328,12 @@ export default function RunEditor({
                 activeSearchFilter={searchFilter}
                 activeStatusFilters={statusFilter}
                 activeTagFilters={tagFilter}
+                activeAssignedUserFilters={assignedUserFilter}
+                members={members}
                 projectId={projectId}
-                onFilterChange={(newTitleFilter, newStatusFilters, newTagFilters) => {
+                onFilterChange={(newTitleFilter, newStatusFilters, newTagFilters, newAssignedUserFilters) => {
                   setShowFilter(false);
-                  onFilterChange(newTitleFilter, newStatusFilters, newTagFilters);
+                  onFilterChange(newTitleFilter, newStatusFilters, newTagFilters, newAssignedUserFilters);
                 }}
               />
             </PopoverContent>
@@ -513,6 +561,27 @@ export default function RunEditor({
               testRunCaseStatusMessages={testRunCaseStatusMessages}
               priorityMessages={priorityMessages}
               testTypeMessages={testTypeMessages}
+              members={members}
+              assignedUsers={assignedUsers}
+              onAssignUser={(caseId, userId) => {
+                setIsDirty(true);
+                setAssignedUsers((prev) => ({
+                  ...prev,
+                  [caseId]: userId,
+                }));
+
+                // Mark the RunCase as changed
+                setTestCases((prevCases) => {
+                  const updatedCases = [...prevCases];
+                  const targetCase = updatedCases.find((tc) => tc.id === caseId);
+                  if (targetCase && targetCase.RunCases && targetCase.RunCases.length > 0) {
+                    if (targetCase.RunCases[0].editState === 'notChanged') {
+                      targetCase.RunCases[0].editState = 'changed';
+                    }
+                  }
+                  return updatedCases;
+                });
+              }}
             />
           </div>
         </div>

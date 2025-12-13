@@ -15,6 +15,7 @@ type RunCaseType = {
   runId: number;
   caseId: number;
   status: number;
+  assignedTo?: number | null;
   editState: 'notChanged' | 'changed' | 'new' | 'deleted';
   createdAt: string;
   updatedAt: string;
@@ -67,6 +68,8 @@ type RunMessages = {
   priority: string;
   status: string;
   actions: string;
+  assignedTo: string;
+  unassigned: string;
   selectTestCase: string;
   testCaseSelection: string;
   includeInRun: string;

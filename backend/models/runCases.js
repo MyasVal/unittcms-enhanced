@@ -12,6 +12,10 @@ function defineRunCase(sequelize, DataTypes) {
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    assignedTo: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
   });
 
   RunCase.associate = (models) => {

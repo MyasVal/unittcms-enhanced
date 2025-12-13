@@ -8,13 +8,14 @@ import { updateSteps } from './stepControl';
 import { fetchCreateAttachments, fetchDownloadAttachment, fetchDeleteAttachment } from './attachmentControl';
 import CaseTagsEditor from './CaseTagsEditor';
 import { fetchCase, updateCase } from '@/utils/caseControl';
-import { priorities, testTypes, templates } from '@/config/selection';
+import { priorities, testTypes, automationStatus, templates } from '@/config/selection';
 import { useRouter } from '@/src/i18n/routing';
 import { TokenContext } from '@/utils/TokenProvider';
 import { useFormGuard } from '@/utils/formGuard';
 import { CaseType, AttachmentType, CaseMessages, StepType } from '@/types/case';
 import { PriorityMessages } from '@/types/priority';
 import { TestTypeMessages } from '@/types/testType';
+import { AutomationStatusMessages } from '@/types/automationStatus';
 import { logError } from '@/utils/errorHandler';
 import { updateCaseTags } from '@/utils/caseTagsControls';
 
@@ -44,6 +45,7 @@ type Props = {
   messages: CaseMessages;
   testTypeMessages: TestTypeMessages;
   priorityMessages: PriorityMessages;
+  automationStatusMessages: AutomationStatusMessages;
   locale: string;
 };
 
@@ -54,6 +56,7 @@ export default function CaseEditor({
   messages,
   testTypeMessages,
   priorityMessages,
+  automationStatusMessages,
   locale,
 }: Props) {
   const tokenContext = useContext(TokenContext);
@@ -374,6 +377,28 @@ export default function CaseEditor({
           >
             {testTypes.map((type) => (
               <SelectItem key={type.uid}>{testTypeMessages[type.uid]}</SelectItem>
+            ))}
+          </Select>
+        </div>
+
+        <div>
+          <Select
+            size="sm"
+            variant="bordered"
+            selectedKeys={[automationStatus[testCase.automationStatus].uid]}
+            onSelectionChange={(newSelection) => {
+              if (newSelection !== 'all' && newSelection.size !== 0) {
+                const selectedUid = Array.from(newSelection)[0];
+                const index = automationStatus.findIndex((status) => status.uid === selectedUid);
+                setTestCase({ ...testCase, automationStatus: index });
+                setIsDirty(true);
+              }
+            }}
+            label={messages.automationStatus}
+            className="mt-3 max-w-xs"
+          >
+            {automationStatus.map((status) => (
+              <SelectItem key={status.uid}>{automationStatusMessages[status.uid]}</SelectItem>
             ))}
           </Select>
         </div>

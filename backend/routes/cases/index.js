@@ -17,7 +17,7 @@ export default function (sequelize) {
   Tags.belongsToMany(Case, { through: 'caseTags', foreignKey: 'tagId', otherKey: 'caseId' });
 
   router.get('/', verifySignedIn, verifyProjectVisibleFromFolderId, async (req, res) => {
-    const { folderId, search, priority, type, tag } = req.query;
+    const { folderId, search, priority, type, automationStatus, tag } = req.query;
 
     if (!folderId) {
       return res.status(400).json({ error: 'folderId is required' });
@@ -60,6 +60,16 @@ export default function (sequelize) {
           .filter((t) => !isNaN(t));
         if (typeValues.length > 0) {
           whereClause.type = { [Op.in]: typeValues };
+        }
+      }
+
+      if (automationStatus) {
+        const automationStatusValues = automationStatus
+          .split(',')
+          .map((a) => parseInt(a.trim(), 10))
+          .filter((a) => !isNaN(a));
+        if (automationStatusValues.length > 0) {
+          whereClause.automationStatus = { [Op.in]: automationStatusValues };
         }
       }
 
