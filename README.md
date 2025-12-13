@@ -68,7 +68,7 @@ See [CHANGELOG.md](./CHANGELOG.md) for detailed list of changes.
 ## Getting Started
 
 ```bash
-git clone https://github.com/kimatata/unittcms.git
+git clone https://github.com/MyasVal/unittcms-enhanced.git
 ```
 
 and start containers with the following command.
