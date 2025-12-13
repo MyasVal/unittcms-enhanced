@@ -96,4 +96,25 @@ describe('GET /cases', () => {
       ],
     });
   });
+
+  it('should filter by automationStatus parameter', async () => {
+    mockCase.findAll.mockResolvedValue([{ id: 1, automationStatus: 0 }]);
+    const res = await request(app).get('/cases?folderId=1&automationStatus=0,1');
+    expect(res.status).toBe(200);
+
+    expect(mockCase.findAll).toHaveBeenCalledWith({
+      where: {
+        folderId: '1',
+        automationStatus: { [Op.in]: [0, 1] },
+      },
+      include: [
+        {
+          model: mockTags,
+          attributes: ['id', 'name'],
+          through: { attributes: [] },
+        },
+      ],
+    });
+    expect(res.body).toEqual([{ id: 1, automationStatus: 0 }]);
+  });
 });

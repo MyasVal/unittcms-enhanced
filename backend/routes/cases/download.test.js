@@ -51,6 +51,20 @@ vi.mock('../../models/steps.js', () => ({
   default: () => mockStep,
 }));
 
+const mockFolder = {
+  belongsTo: vi.fn(),
+};
+vi.mock('../../models/folders.js', () => ({
+  default: () => mockFolder,
+}));
+
+const mockTags = {
+  belongsToMany: vi.fn(),
+};
+vi.mock('../../models/tags.js', () => ({
+  default: () => mockTags,
+}));
+
 describe('GET /download with type=csv', () => {
   let app;
   const sequelize = new Sequelize({
@@ -66,7 +80,7 @@ describe('GET /download with type=csv', () => {
   });
 
   it('should return CSV with human-readable labels for state, priority, type, automationStatus, and template', async () => {
-    mockCase.findAll.mockResolvedValue([
+    const mockCases = [
       {
         id: 1,
         title: 'Test Case 1',
@@ -106,7 +120,16 @@ describe('GET /download with type=csv', () => {
         expectedResults: 'Test expected results 3',
         folderId: 1,
       },
-    ]);
+    ];
+
+    // Add toJSON method to each mock case
+    mockCases.forEach((c) => {
+      c.toJSON = function () {
+        return { ...this };
+      };
+    });
+
+    mockCase.findAll.mockResolvedValue(mockCases);
 
     const response = await request(app).get('/download?folderId=1&type=csv');
 
