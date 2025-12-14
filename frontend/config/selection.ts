@@ -62,12 +62,12 @@ const testTypes: TestTypeType[] = [
 ];
 
 const automationStatus: AutomationStatusType[] = [
-  { uid: 'not-specified' },
-  { uid: 'automated' },
-  { uid: 'automation-not-required' },
-  { uid: 'cannot-be-automated' },
-  { uid: 'requires-update' },
-  { uid: 'obsolete' },
+  { uid: 'not-specified', chartColor: categoricalPalette[0] },
+  { uid: 'automated', chartColor: categoricalPalette[1] },
+  { uid: 'automation-not-required', chartColor: categoricalPalette[2] },
+  { uid: 'cannot-be-automated', chartColor: categoricalPalette[3] },
+  { uid: 'requires-update', chartColor: categoricalPalette[4] },
+  { uid: 'obsolete', chartColor: categoricalPalette[5] },
 ];
 
 const templates: TemplateType[] = [{ uid: 'text' }, { uid: 'step' }];

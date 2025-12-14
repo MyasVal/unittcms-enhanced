@@ -3,11 +3,20 @@ import { useState, useEffect, useContext } from 'react';
 import { Card, CardBody, Chip, Divider } from '@heroui/react';
 import { Folder, Clipboard, FlaskConical } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { aggregateBasicInfo, aggregateTestPriority, aggregateTestType, aggregateProgress } from './aggregate';
+import {
+  aggregateBasicInfo,
+  aggregateTestPriority,
+  aggregateTestType,
+  aggregateAutomationStatus,
+  aggregateAutomationKPIs,
+  aggregateProgress,
+} from './aggregate';
 import { HomeMessages } from './page';
 import TestTypesChart from './TestTypesDonutChart';
 import TestPriorityChart from './TestPriorityDonutChart';
 import TestProgressBarChart from './TestProgressColumnChart';
+import AutomationStatusChart from './AutomationStatusDonutChart';
+import AutomationKPICards from './AutomationKPICards';
 import Config from '@/config/config';
 import { TokenContext } from '@/utils/TokenProvider';
 import { ProgressSeriesType } from '@/types/run';
@@ -15,8 +24,9 @@ import { title, subtitle } from '@/components/primitives';
 import { TestRunCaseStatusMessages } from '@/types/status';
 import { TestTypeMessages } from '@/types/testType';
 import { PriorityMessages } from '@/types/priority';
+import { AutomationStatusMessages } from '@/types/automationStatus';
 import { ProjectType } from '@/types/project';
-import { CasePriorityCountType, CaseTypeCountType } from '@/types/chart';
+import { CasePriorityCountType, CaseTypeCountType, CaseAutomationStatusCountType } from '@/types/chart';
 import { logError } from '@/utils/errorHandler';
 
 const apiServer = Config.apiServer;
@@ -50,6 +60,7 @@ type Props = {
   testRunCaseStatusMessages: TestRunCaseStatusMessages;
   testTypeMessages: TestTypeMessages;
   priorityMessages: PriorityMessages;
+  automationStatusMessages: AutomationStatusMessages;
 };
 
 export function ProjectHome({
@@ -58,6 +69,7 @@ export function ProjectHome({
   testRunCaseStatusMessages,
   testTypeMessages,
   priorityMessages,
+  automationStatusMessages,
 }: Props) {
   const context = useContext(TokenContext);
   const { theme } = useTheme();
@@ -79,6 +91,9 @@ export function ProjectHome({
   const [priorityCounts, setPriorityCounts] = useState<CasePriorityCountType[]>([]);
   const [progressCategories, setProgressCategories] = useState<string[]>([]);
   const [progressSeries, setProgressSeries] = useState<ProgressSeriesType[]>([]);
+  const [automationStatusCounts, setAutomationStatusCounts] = useState<CaseAutomationStatusCountType[]>([]);
+  const [automationPercentage, setAutomationPercentage] = useState(0);
+  const [requiresUpdateCases, setRequiresUpdateCases] = useState(0);
 
   useEffect(() => {
     async function fetchDataEffect() {
@@ -112,6 +127,13 @@ export function ProjectHome({
 
       const priorityRet = aggregateTestPriority(project);
       setPriorityCounts([...priorityRet]);
+
+      const automationStatusRet = aggregateAutomationStatus(project);
+      setAutomationStatusCounts([...automationStatusRet]);
+
+      const { automationPercentage, requiresUpdateCases } = aggregateAutomationKPIs(project);
+      setAutomationPercentage(automationPercentage);
+      setRequiresUpdateCases(requiresUpdateCases);
 
       const { series, categories } = aggregateProgress(project, testRunCaseStatusMessages);
       setProgressSeries([...series]);
@@ -158,6 +180,27 @@ export function ProjectHome({
         <div style={{ width: '30rem', height: '18rem' }}>
           <h3>{messages.byPriority}</h3>
           <TestPriorityChart priorityCounts={priorityCounts} priorityMessages={priorityMessages} theme={theme} />
+        </div>
+      </div>
+
+      <Divider className="my-12" />
+      <h2 className={subtitle()}>{messages.automationMetrics}</h2>
+      <AutomationKPICards
+        automationPercentage={automationPercentage}
+        requiresUpdateCases={requiresUpdateCases}
+        messages={{
+          automationCoverage: messages.automationCoverage,
+          testsRequiringUpdate: messages.testsRequiringUpdate,
+        }}
+      />
+      <div className="pb-20">
+        <div style={{ width: '32rem', height: '18rem' }}>
+          <h3>{messages.byAutomationStatus}</h3>
+          <AutomationStatusChart
+            automationStatusCounts={automationStatusCounts}
+            automationStatusMessages={automationStatusMessages}
+            theme={theme}
+          />
         </div>
       </div>
     </div>

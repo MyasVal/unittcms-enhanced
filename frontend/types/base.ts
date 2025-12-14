@@ -20,6 +20,7 @@ export type AutomationStatusType = {
     | 'cannot-be-automated'
     | 'requires-update'
     | 'obsolete';
+  chartColor?: string;
 };
 
 export type TemplateType = {
