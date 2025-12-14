@@ -202,7 +202,11 @@
     "progress": "Progresso",
     "test_classification": "Classificação de Teste",
     "by_type": "Por tipo de teste",
-    "by_priority": "Por prioridade de teste"
+    "by_priority": "Por prioridade de teste",
+    "automation_metrics": "Métricas de Automação",
+    "by_automation_status": "Por status de automação",
+    "automation_coverage": "Cobertura de Automação",
+    "tests_requiring_update": "Testes Requerendo Atualização"
   },
   "Folders": {
     "folder": "Pasta",

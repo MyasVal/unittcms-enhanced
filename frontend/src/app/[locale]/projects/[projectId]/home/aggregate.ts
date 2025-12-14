@@ -1,7 +1,7 @@
 import { ProjectType } from '@/types/project';
-import { testTypes, priorities, testRunCaseStatus } from '@/config/selection';
+import { testTypes, priorities, testRunCaseStatus, automationStatus } from '@/config/selection';
 import { TestRunCaseStatusMessages } from '@/types/status';
-import { CasePriorityCountType, CaseTypeCountType } from '@/types/chart';
+import { CasePriorityCountType, CaseTypeCountType, CaseAutomationStatusCountType } from '@/types/chart';
 
 // aggregate folder, case, run mum
 function aggregateBasicInfo(project: ProjectType) {
@@ -56,6 +56,40 @@ function aggregateTestPriority(project: ProjectType) {
   return result;
 }
 
+function aggregateAutomationStatus(project: ProjectType): CaseAutomationStatusCountType[] {
+  const automationStatusCounts: number[] = automationStatus.map(() => 0);
+
+  project.Folders.forEach((folder) => {
+    folder.Cases.forEach((testcase) => {
+      const status = testcase.automationStatus;
+      automationStatusCounts[status]++;
+    });
+  });
+
+  const result: CaseAutomationStatusCountType[] = [];
+  for (let status = 0; status < automationStatus.length; status++) {
+    result.push({ automationStatus: status, count: automationStatusCounts[status] });
+  }
+  return result;
+}
+
+function aggregateAutomationKPIs(project: ProjectType) {
+  let totalCases = 0;
+  let automatedCases = 0;
+  let requiresUpdateCases = 0;
+
+  project.Folders.forEach((folder) => {
+    folder.Cases.forEach((testcase) => {
+      totalCases++;
+      if (testcase.automationStatus === 1) automatedCases++;
+      if (testcase.automationStatus === 4) requiresUpdateCases++;
+    });
+  });
+
+  const automationPercentage = totalCases > 0 ? Math.round((automatedCases / totalCases) * 100) : 0;
+  return { automationPercentage, requiresUpdateCases, totalCases, automatedCases };
+}
+
 function aggregateProgress(project: ProjectType, testRunCaseStatusMessages: TestRunCaseStatusMessages) {
   type ChartSeries = { name: string; data: number[] };
   const series: ChartSeries[] = testRunCaseStatus.map((status) => {
@@ -100,4 +134,11 @@ function aggregateProgress(project: ProjectType, testRunCaseStatusMessages: Test
   return { series, categories };
 }
 
-export { aggregateBasicInfo, aggregateTestType, aggregateTestPriority, aggregateProgress };
+export {
+  aggregateBasicInfo,
+  aggregateTestType,
+  aggregateTestPriority,
+  aggregateAutomationStatus,
+  aggregateAutomationKPIs,
+  aggregateProgress,
+};

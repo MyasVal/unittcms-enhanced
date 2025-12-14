@@ -14,3 +14,8 @@ export type CasePriorityCountType = {
   priority: number;
   count: number;
 };
+
+export type CaseAutomationStatusCountType = {
+  automationStatus: number;
+  count: number;
+};

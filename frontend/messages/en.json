@@ -202,7 +202,11 @@
     "progress": "Progress",
     "test_classification": "Test Classification",
     "by_type": "By test type",
-    "by_priority": "By test priority"
+    "by_priority": "By test priority",
+    "automation_metrics": "Automation Metrics",
+    "by_automation_status": "By automation status",
+    "automation_coverage": "Automation Coverage",
+    "tests_requiring_update": "Tests Requiring Update"
   },
   "Folders": {
     "folder": "Folder",

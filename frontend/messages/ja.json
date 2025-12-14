@@ -202,7 +202,11 @@
     "progress": "進捗",
     "test_classification": "テスト分類",
     "by_type": "タイプ別",
-    "by_priority": "優先度別"
+    "by_priority": "優先度別",
+    "automation_metrics": "自動化メトリクス",
+    "by_automation_status": "自動化ステータス別",
+    "automation_coverage": "自動化カバレッジ",
+    "tests_requiring_update": "更新が必要なテスト"
   },
   "Folders": {
     "folder": "フォルダー",

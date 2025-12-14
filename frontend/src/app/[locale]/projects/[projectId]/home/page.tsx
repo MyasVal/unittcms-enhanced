@@ -5,6 +5,7 @@ import { LocaleCodeType } from '@/types/locale';
 import { PriorityMessages } from '@/types/priority';
 import { TestTypeMessages } from '@/types/testType';
 import { TestRunCaseStatusMessages } from '@/types/status';
+import { AutomationStatusMessages } from '@/types/automationStatus';
 
 export type HomeMessages = {
   folders: string;
@@ -14,6 +15,10 @@ export type HomeMessages = {
   testClassification: string;
   byType: string;
   byPriority: string;
+  automationMetrics: string;
+  byAutomationStatus: string;
+  automationCoverage: string;
+  testsRequiringUpdate: string;
 };
 
 export async function generateMetadata({ params: { locale } }: { params: { locale: LocaleCodeType } }) {
@@ -34,6 +39,10 @@ export default function Page({ params }: { params: { projectId: string } }) {
     testClassification: t('test_classification'),
     byType: t('by_type'),
     byPriority: t('by_priority'),
+    automationMetrics: t('automation_metrics'),
+    byAutomationStatus: t('by_automation_status'),
+    automationCoverage: t('automation_coverage'),
+    testsRequiringUpdate: t('tests_requiring_update'),
   };
 
   const rcst = useTranslations('RunCaseStatus');
@@ -70,6 +79,16 @@ export default function Page({ params }: { params: { projectId: string } }) {
     low: pt('low'),
   };
 
+  const ast = useTranslations('AutomationStatus');
+  const automationStatusMessages: AutomationStatusMessages = {
+    'not-specified': ast('not-specified'),
+    automated: ast('automated'),
+    'automation-not-required': ast('automation-not-required'),
+    'cannot-be-automated': ast('cannot-be-automated'),
+    'requires-update': ast('requires-update'),
+    obsolete: ast('obsolete'),
+  };
+
   return (
     <>
       <ProjectHome
@@ -78,6 +97,7 @@ export default function Page({ params }: { params: { projectId: string } }) {
         testRunCaseStatusMessages={testRunCaseStatusMessages}
         testTypeMessages={testTypeMessages}
         priorityMessages={priorityMessages}
+        automationStatusMessages={automationStatusMessages}
       />
     </>
   );
